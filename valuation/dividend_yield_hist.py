@@ -77,6 +77,8 @@ def patch(html, data, kind, fix_dps=False):
     if not m:
         return html, 0, []
     tbl = m.group(3)
+    if re.search(r'<th(?![^>]*dp-dy)[^>]*>[^<]*(배당수익률|시가배당률)', tbl):
+        return html, 1, []  # 이미 자체 배당률 칸이 있는 표(예: LG전자우)는 건드리지 않는다
     tbl = re.sub(r'<t[hd] class="dp-cons-t[hd] dp-dy"[^>]*>.*?</t[hd]>', '', tbl)
     tbl = re.sub(r'(<thead>.*?)(</tr>)', r'\1<th class="dp-cons-th dp-dy" style="text-align:right;">시가배당률</th>\2', tbl, count=1, flags=re.S)
     n, mism, fixed = 0, [], []
