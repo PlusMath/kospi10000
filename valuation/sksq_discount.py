@@ -145,7 +145,7 @@ def peer_block(self_disc, peers):
             f'{body}\n    </div>\n    <!-- dp-peercmp-m3:end -->')
 
 
-def chart(pts):
+def chart(pts, label='SK하이닉스 지분가치 대비 할인율 1년 추이', avg_txt='1년 평균'):
     """pts: [(date 'YYYYMMDD', 할인율%)] → 반응형 SVG(테마 색 변수 사용)."""
     W, H, pL, pR, pT, pB = 400, 190, 34, 44, 12, 22
     vals = [v for _, v in pts]
@@ -166,18 +166,18 @@ def chart(pts):
     seen = set()
     for i, (d, _) in enumerate(pts):
         m = d[:6]
-        if m not in seen and d[6:] <= '07' and 0 < i < n - 8 and int(m[4:]) % 2 == 1:
+        if m not in seen and d[6:] <= '07' and 0 < i < n - 8 and (n < 160 or int(m[4:]) % 2 == 1):
             seen.add(m)
             g.append(f'<text x="{x(i):.1f}" y="{H - 8}" text-anchor="middle" font-size="10" fill="var(--dp-text4)">{d[2:4]}.{d[4:6]}</text>')
     path = ' '.join(f'{"M" if i == 0 else "L"}{x(i):.1f},{y(v):.1f}' for i, (_, v) in enumerate(pts))
     avg = st.mean(vals)
     g.append(f'<line x1="{pL}" x2="{W - pR}" y1="{y(avg):.1f}" y2="{y(avg):.1f}" stroke="var(--dp-text4)" stroke-width="1" stroke-dasharray="2 3"/>'
-             f'<text x="{pL + 4}" y="{y(avg) - 4:.1f}" font-size="10" fill="var(--dp-text4)">1년 평균 {avg:.1f}%</text>')
+             f'<text x="{pL + 4}" y="{y(avg) - 4:.1f}" font-size="10" fill="var(--dp-text4)">{avg_txt} {avg:.1f}%</text>')
     g.append(f'<path d="{path}" fill="none" stroke="var(--dp-accent)" stroke-width="2" stroke-linejoin="round"/>')
     lv = pts[-1][1]
     g.append(f'<circle cx="{x(n - 1):.1f}" cy="{y(lv):.1f}" r="3.5" fill="var(--dp-accent)"/>'
              f'<text x="{x(n - 1) + 6:.1f}" y="{y(lv) + 4:.1f}" font-size="11" font-weight="800" fill="var(--dp-accent)">{lv:.1f}%</text>')
-    return (f'<svg viewBox="0 0 {W} {H}" width="100%" role="img" aria-label="SK하이닉스 지분가치 대비 할인율 1년 추이" '
+    return (f'<svg viewBox="0 0 {W} {H}" width="100%" role="img" aria-label="{label}" '
             f'style="display:block;margin-top:6px;">{"".join(g)}</svg>')
 
 
