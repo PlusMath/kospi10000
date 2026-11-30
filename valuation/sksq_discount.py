@@ -55,15 +55,94 @@ def at(ser, day):
 
 
 def shares_out(rows):
-    for x in rows:
-        if (x.get('se') or '').strip() in ('보통주', '합계') and num(x.get('distb_stock_co')):
-            return num(x['distb_stock_co'])
+    """보통주 유통주식 수(자사주 제외). 보통주 행이 없을 때만 합계."""
+    for want in ('보통', '합계'):
+        for x in rows:
+            if (x.get('se') or '').strip().startswith(want) and num(x.get('distb_stock_co')):
+                return num(x['distb_stock_co'])
 
 
 def hynix_held(rows):
     for x in rows:
         if '하이닉스' in (x.get('inv_prm') or '') and num(x.get('trmend_blce_qy')):
             return num(x['trmend_blce_qy'])
+
+
+# ── 지주사 비교: 시총 ÷ 상장 자회사 지분 시가 합계 − 1 ──
+# 타법인 출자현황(inv 캐시)의 회사명 → 상장 종목코드. DART 회사명은 '에스케이…㈜' 같은 한글 표기라 바꿔서 맞춘다.
+PFX = [('에스케이', 'SK'), ('엘지', 'LG'), ('씨제이', 'CJ'), ('지에스', 'GS'), ('엘에스', 'LS'), ('에이치디', 'HD'),
+       ('케이티', 'KT'), ('에이치엘', 'HL'), ('디비', 'DB'), ('케이씨씨', 'KCC'), ('오씨아이', 'OCI')]
+PEER_MAX = 6          # 차트에 넣을 비교 지주사 수(시총 큰 순)
+PEER_MIN_LISTED = 0.8  # 상장 자회사 지분가치가 시총의 80% 이상인 지주사만(비상장 비중이 크면 이 비교가 맞지 않음)
+
+
+def norm(s):
+    s = re.sub(r'\(주\)|㈜|주식회사|\s|\(.*?\)', '', s or '')
+    s = re.sub(r'보통주$', '', s).replace('생명보험', '생명').replace('화재해상보험', '화재').upper()
+    for a, b in PFX:
+        if s.startswith(a):
+            s = b + s[len(a):]
+    return s
+
+
+def last_close(code, day):
+    end = dt.datetime.strptime(day, '%Y%m%d').date()
+    p = daily(code, end - dt.timedelta(days=10), end)
+    return p.get(day)
+
+
+def holdco_peers(day):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import fetch
+    cm = fetch.corp_map()['map']
+    names = {}
+    for code, (_, nm) in cm.items():
+        if re.fullmatch(r'\d{5}[0-9A-Z]|\d{4}[0-9A-Z]0', code) and code.endswith('0'):
+            names.setdefault(norm(nm), code)
+    iscore = json.load(open(os.path.join('data', 'integrated_score.json'), encoding='utf-8-sig'))['stocks']
+    out = []
+    for h, v in iscore.items():
+        if v.get('industry') != '지주·복합기업' or v.get('preferred') or h == '402340':
+            continue
+        ip, sp = os.path.join(CACHE, 'inv', f'{h}.json'), os.path.join(CACHE, 'shr', f'{h}.json')
+        if not (os.path.exists(ip) and os.path.exists(sp)):
+            continue
+        inv = json.load(open(ip, encoding='utf-8'))
+        ks = [k for k, x in inv.items() if x.get('status') == '000']
+        if not ks:
+            continue
+        held = {}
+        for x in inv[max(ks)]['list']:
+            c = names.get(norm(x.get('inv_prm')))
+            q = num(x.get('trmend_blce_qy'))
+            if c and q and c != h:
+                held[c] = held.get(c, 0) + q
+        so = next((s for _, s in reversed(series(sp, shares_out))), None)
+        p = last_close(h, day)
+        if not held or not so or not p:
+            continue
+        val = 0
+        for c, q in held.items():
+            pc = last_close(c, day)
+            val += q * (pc or 0)
+        mcap = so * p
+        if val and val >= mcap * PEER_MIN_LISTED:
+            out.append(dict(name=v['name'], mcap=mcap, disc=(mcap / val - 1) * 100))
+    return sorted(out, key=lambda x: -x['mcap'])[:PEER_MAX]
+
+
+def peer_block(self_disc, peers):
+    rows = [dict(name='SK스퀘어', val=self_disc, self=True)] + [dict(name=p['name'], val=p['disc'], self=False) for p in peers]
+    rows.sort(key=lambda r: -abs(r['val']))
+    mx = max(abs(r['val']) for r in rows) or 1
+    body = '\n'.join(
+        f'      <div class="dp-peercmp-row{" self" if r["self"] else ""}">\n'
+        f'        <div class="dp-peercmp-name">{r["name"]}</div>\n'
+        f'        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:{max(4, round(abs(r["val"]) / mx * 100))}%;"></div></div>\n'
+        f'        <div class="dp-peercmp-val">{r["val"]:.2f}%</div>\n      </div>' for r in rows)
+    return ('<!-- dp-peercmp-m3:start -->\n    <div class="dp-peercmp">\n'
+            '      <div class="dp-peercmp-h">지주사 상장 자회사 지분가치 대비 할인율 비교</div>\n'
+            f'{body}\n    </div>\n    <!-- dp-peercmp-m3:end -->')
 
 
 def chart(pts):
@@ -159,9 +238,24 @@ def main():
         close = seg.index('</div>', close) + len('</div>')
         seg = seg[:close] + '\n              ' + graph + seg[close:]
     t = t[:a] + seg + t[blk_end:]
+    # 오른쪽 '동종업종 비교' 차트 데이터(다른 지주사의 상장 자회사 지분가치 대비 할인율)
+    peers = []
+    try:
+        peers = holdco_peers(last)
+    except Exception as e:  # noqa: BLE001
+        print(f'WARNING 지주사 비교 계산 실패: {e}')
+    if len(peers) >= 2:
+        blk = peer_block(cur, peers)
+        if '<!-- dp-peercmp-m3:start -->' in t:
+            t = re.sub(r'<!-- dp-peercmp-m3:start -->.*?<!-- dp-peercmp-m3:end -->', lambda _: blk, t, count=1, flags=re.S)
+        else:
+            i = t.index('<div id="dpPeerDataSource"')
+            i = t.index('\n', i) + 1
+            t = t[:i] + '      ' + blk + '\n' + t[i:]
     if not dry and t != raw.replace('\r\n', '\n'):
         open(PAGE, 'wb').write((t.replace('\n', '\r\n') if crlf else t).encode('utf-8'))
-    print(f'완료: {last} 할인율 {cur:.1f}% (1년 평균 {avg:.1f}%, 최대 할인 {mn[1]:.1f}% {mn[0]}, 최소 {mx[1]:.1f}% {mx[0]}), {len(pts)}일'
+    print(f'완료: {last} 할인율 {cur:.1f}% (1년 평균 {avg:.1f}%, 최대 할인 {mn[1]:.1f}% {mn[0]}, 최소 {mx[1]:.1f}% {mx[0]}), {len(pts)}일, '
+          f'지주사 비교 {", ".join(f"{p[chr(110)+chr(97)+chr(109)+chr(101)]} {p[chr(100)+chr(105)+chr(115)+chr(99)]:.1f}%" for p in peers)}'
           f'{" (dry)" if dry else ""}')
 
 
