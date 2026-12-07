@@ -1,0 +1,997 @@
+<title>루멘텀 홀딩스(LITE) 주가·재무 분석</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4973537494905596"
+     crossorigin="anonymous"></script>
+<link rel="stylesheet" href="../css/global.css">
+<script src="../js/chart-common.js"></script>
+<style>
+*{box-sizing:border-box;}
+:root{
+  --dp-accent:oklch(0.32 0.09 260);
+  --dp-accent-soft:oklch(0.32 0.09 260 / 0.06);
+  --dp-accent-soft2:oklch(0.32 0.09 260 / 0.14);
+  --dp-up:oklch(0.55 0.2 25);
+  --dp-down:oklch(0.52 0.14 250);
+  --dp-bg:oklch(0.99 0.002 90);
+  --dp-card:oklch(1 0 0);
+  --dp-border:oklch(0.91 0.005 90);
+  --dp-border2:oklch(0.94 0.004 90);
+  --dp-text:oklch(0.18 0.02 260);
+  --dp-text2:oklch(0.4 0.02 260);
+  --dp-text3:oklch(0.5 0.02 260);
+  --dp-text4:oklch(0.55 0.02 260);
+}
+body{background:var(--dp-bg);}
+.dp{font-family:'Noto Sans KR',Arial,sans-serif;color:var(--dp-text);max-width:800px;margin:0 auto;padding:1rem 0 2rem;}
+.dp-sidenav{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;margin-bottom:16px;}
+.dp-sidenav button{flex:1 1 0;min-width:0;display:block;padding:9px 8px;font-size:12.5px;font-weight:700;letter-spacing:-0.02em;text-align:center;color:var(--dp-text2);text-decoration:none;border:1px solid var(--dp-border);border-radius:8px;white-space:normal;word-break:keep-all;background:var(--dp-card);font-family:inherit;cursor:pointer;}
+.dp-sidenav button:hover{background:var(--dp-accent-soft);}
+.dp-sidenav button.active{background:var(--dp-accent);border-color:var(--dp-accent);color:#fff;}
+.dp-acc:not(.open){display:none;}
+.dp a{color:oklch(0.4 0.1 258);text-decoration:none;}
+.dp table{width:100%;border-collapse:collapse;}
+.dp-back{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--dp-text3);margin-bottom:18px;}
+.dp-title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
+.dp-h1{font-size:21px;font-weight:800;margin:0;}
+.dp-ticker{font-size:13px;color:var(--dp-text3);font-weight:600;}
+.dp-badge{font-size:12px;font-weight:700;color:var(--dp-accent);background:var(--dp-accent-soft2);padding:4px 10px;border-radius:6px;}
+.dp-price-row{display:flex;align-items:baseline;gap:14px;margin-bottom:18px;flex-wrap:wrap;}
+.dp-price{font-size:42px;font-weight:800;letter-spacing:-0.01em;}
+.dp-chg{font-size:16px;font-weight:700;padding:5px 12px;border-radius:8px;background:oklch(0.55 0.2 25 / 0.1);color:var(--dp-up);}
+.dp-chg.dn{background:oklch(0.52 0.14 250 / 0.1);color:var(--dp-down);}
+.dp-date{font-size:13px;color:var(--dp-text4);}
+.dp-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--dp-border);border:1px solid var(--dp-border);border-radius:12px;overflow:hidden;margin-bottom:20px;}
+.dp-stat{background:var(--dp-card);padding:14px 16px;}
+.dp-stat-l{font-size:11px;color:var(--dp-text4);margin-bottom:4px;}
+.dp-stat-v{font-size:14px;font-weight:700;}
+.dp-summary{background:var(--dp-accent-soft);border:1px solid var(--dp-accent-soft2);border-radius:12px;padding:16px 18px;margin-bottom:28px;}
+.dp-summary-l{font-size:13px;font-weight:700;color:var(--dp-accent);margin-bottom:5px;}
+.dp-summary-b{font-size:13px;line-height:1.7;color:oklch(0.28 0.03 260);}
+.dp-logic-list{display:flex;flex-direction:column;margin:10px 0 14px;}
+.dp-logic-dir-h{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:800;margin:16px 0 6px;padding-top:14px;border-top:1px solid var(--dp-accent-soft2);}
+.dp-logic-dir-h:first-child{margin-top:0;padding-top:0;border-top:none;}
+.dp-logic-dir-h.up{color:var(--dp-up);}
+.dp-logic-dir-h.down{color:var(--dp-down);}
+.dp-logic-dir-h .arrow{font-size:15px;}
+.dp-logic-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--dp-accent-soft2);}
+.dp-logic-item:last-child{border-bottom:none;}
+.dp-logic-info{display:flex;align-items:center;gap:9px;min-width:0;}
+.dp-logic-impact{flex-shrink:0;font-size:12.5px;font-weight:800;color:var(--dp-up);background:oklch(0.55 0.2 25 / 0.1);border-radius:6px;padding:3px 7px;}
+.dp-logic-impact.down{color:var(--dp-down);background:oklch(0.52 0.14 250 / 0.1);}
+.dp-logic-text{min-width:0;}
+.dp-logic-txt{font-size:13.5px;font-weight:700;color:oklch(0.2 0.02 260);line-height:1.4;}
+.dp-logic-sub{font-size:12px;color:var(--dp-text3);line-height:1.4;margin-top:1px;}
+.dp-logic-toggle{display:flex;gap:4px;flex-shrink:0;}
+.dp-logic-btn{padding:5px 12px;border-radius:7px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;border:1px solid var(--dp-border);background:var(--dp-card);color:var(--dp-text3);}
+.dp-logic-btn.active{color:#fff;}
+.dp-logic-chart-l{font-size:12px;font-weight:700;color:var(--dp-text3);margin:12px 0 5px;padding-top:12px;border-top:1px dashed var(--dp-accent-soft2);}
+.dp-logic-chart-formula{font-size:12px;color:var(--dp-text3);margin-bottom:3px;}
+.dp-logic-chart-summary{font-size:15px;font-weight:800;margin-bottom:8px;}
+.dp-logic-chart-summary .dp-logic-chart-pct{font-weight:700;}
+.dp-logic-chart-note{font-size:11px;color:var(--dp-text4);margin-top:6px;}
+.dp-news-summary{background:var(--dp-card);border:1px solid var(--dp-border);border-radius:12px;padding:14px 18px;margin-bottom:28px;}.dp-news-summary-l{font-size:12.5px;font-weight:700;color:var(--dp-text3);margin-bottom:5px;}.dp-news-summary-b{font-size:13px;line-height:1.6;color:var(--dp-text2);}.dp-news-summary-b a{color:inherit;text-decoration:underline;text-decoration-color:var(--dp-border2);}
+.dp-openclose{display:flex;justify-content:flex-end;gap:10px;margin-bottom:10px;}
+.dp-openclose button{border:none;background:none;cursor:pointer;font-size:12.5px;font-weight:700;padding:0;font-family:inherit;}
+.dp-openclose .op{color:var(--dp-accent);}
+.dp-openclose .cl{color:var(--dp-text4);}
+.dp-sep{color:oklch(0.85 0.005 90);}
+.dp-acc{border:1px solid var(--dp-border);border-radius:12px;margin-bottom:12px;overflow:hidden;background:var(--dp-card);}
+.dp-acc-h{width:100%;display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:none;border:none;cursor:pointer;font-family:inherit;text-align:left;}
+.dp-acc-h span:first-child{font-size:15px;font-weight:700;}
+.dp-acc-chev{font-size:13px;color:var(--dp-text4);transition:transform .15s;display:inline-block;}
+.dp-acc.open .dp-acc-chev{transform:rotate(180deg);}
+.dp-acc-body{display:none;padding:16px 20px 22px;border-top:1px solid var(--dp-border2);}
+.dp-acc.open .dp-acc-body{display:block;}
+.dp-row2{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--dp-border2);font-size:12.5px;}
+.dp-row2 .l{color:var(--dp-text2);}
+.dp-row2 .v{font-weight:700;}
+.dp-row2 .v.up{color:var(--dp-up);}
+.dp-g2{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:16px;}
+.dp-secl{font-size:12px;font-weight:700;color:var(--dp-text4);margin-bottom:8px;}
+.dp-tab-row{display:flex;gap:6px;margin-bottom:16px;}
+.dp-tab{flex:1;padding:9px 0;border-radius:8px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;border:1px solid var(--dp-border);background:var(--dp-card);color:var(--dp-text2);text-align:center;}
+.dp-tab.active{background:var(--dp-accent);border-color:var(--dp-accent);color:#fff;}
+.dp-seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
+.dp-seg{background:oklch(0.97 0.004 90);border-radius:10px;padding:12px;}
+.dp-seg-t{font-size:12.5px;font-weight:700;margin-bottom:6px;}
+.dp-seg-d{font-size:11.5px;color:oklch(0.45 0.02 260);line-height:1.6;}
+.dp-eps-flow{display:flex;align-items:stretch;gap:8px;margin-bottom:16px;}
+.dp-eps-card{flex:1;text-align:center;background:oklch(0.97 0.004 90);border:1px solid var(--dp-border);border-radius:10px;padding:12px 8px;}
+.dp-eps-card.now{background:var(--dp-accent-soft);border-color:var(--dp-accent);}
+.dp-eps-y{font-size:10.5px;color:var(--dp-text3);margin-bottom:4px;}
+.dp-eps-v{font-size:17px;font-weight:800;}
+.dp-eps-n{font-size:10px;color:var(--dp-text4);margin-top:4px;}
+.dp-arrow{display:flex;align-items:center;font-size:18px;color:var(--dp-up);font-weight:700;}
+.dp-insight{background:var(--dp-accent-soft);border-radius:10px;padding:14px 16px;}
+.dp-insight-t{font-size:12.5px;font-weight:700;color:var(--dp-accent);margin-bottom:4px;}
+.dp-insight-b{font-size:12.5px;line-height:1.65;color:oklch(0.3 0.03 260);}
+.dp-share4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px;}
+.dp-share{background:oklch(0.97 0.004 90);border-radius:10px;padding:12px;text-align:center;}
+.dp-share-l{font-size:11px;color:var(--dp-text3);margin-bottom:5px;}
+.dp-share-v{font-size:15px;font-weight:800;}
+.dp-share-s{font-size:10px;color:var(--dp-text4);margin-top:3px;}.dp-vscore{background:var(--dp-accent-soft);border:1px solid var(--dp-accent-soft2);border-radius:12px;padding:16px 18px;margin-bottom:18px;}.dp-vscore-top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px;}.dp-vscore-num{font-size:28px;font-weight:800;color:var(--dp-accent);}.dp-vscore-num span{font-size:14px;font-weight:600;color:var(--dp-text3);}.dp-vscore-grade{font-size:13px;font-weight:700;color:var(--dp-accent);background:var(--dp-card);padding:4px 12px;border-radius:999px;}.dp-vscore-track{background:oklch(0.93 0.004 90);border-radius:5px;height:8px;margin-bottom:10px;}.dp-vscore-fill{background:var(--dp-accent);border-radius:5px;height:8px;}.dp-vscore-sub{font-size:11px;color:var(--dp-text3);line-height:1.5;margin-bottom:10px;}.dp-vscore-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}.dp-vscore-item{background:var(--dp-card);border-radius:8px;padding:8px 6px;text-align:center;}.dp-vscore-item .l{font-size:9.5px;color:var(--dp-text3);margin-bottom:2px;display:block;}.dp-vscore-item .v{font-size:13px;font-weight:700;}.dp-tscore{background:var(--dp-accent-soft);border:1px solid var(--dp-accent-soft2);border-radius:12px;padding:16px 18px;margin-bottom:18px;}.dp-tscore-top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px;}.dp-tscore-num{font-size:28px;font-weight:800;color:var(--dp-accent);}.dp-tscore-num span{font-size:14px;font-weight:600;color:var(--dp-text3);}.dp-tscore-grade{font-size:13px;font-weight:700;color:var(--dp-accent);background:var(--dp-card);padding:4px 12px;border-radius:999px;}.dp-tscore-track{background:oklch(0.93 0.004 90);border-radius:5px;height:8px;margin-bottom:10px;}.dp-tscore-fill{background:var(--dp-accent);border-radius:5px;height:8px;}.dp-tscore-sub{font-size:11px;color:var(--dp-text3);line-height:1.5;margin-bottom:10px;}.dp-tscore-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;}.dp-tscore-item{background:var(--dp-card);border-radius:8px;padding:8px 6px;text-align:center;}.dp-tscore-item .l{font-size:9.5px;color:var(--dp-text3);margin-bottom:2px;display:block;}.dp-tscore-item .v{font-size:13px;font-weight:700;}.dp-tscore-summary{margin:0;padding-left:18px;font-size:11.5px;color:var(--dp-text2);line-height:1.7;}.dp-tscore-empty{font-size:12.5px;color:var(--dp-text3);text-align:center;padding:12px 0;}
+.dp-gauge{margin-bottom:14px;}
+.dp-gauge-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;}
+.dp-gauge-h span:first-child{font-size:13px;font-weight:700;}
+.dp-gauge-h span:last-child{font-size:14px;font-weight:800;}
+.dp-gauge-track{background:oklch(0.93 0.004 90);border-radius:5px;height:6px;margin-bottom:5px;}
+.dp-gauge-fill{background:var(--dp-accent);border-radius:5px;height:6px;}
+.dp-gauge-note{font-size:11.5px;color:var(--dp-text3);line-height:1.55;}.dp-gauge-row{display:flex;align-items:center;gap:12px;}.dp-gauge-nm{flex:0 0 108px;min-width:0;font-size:13px;font-weight:700;}.dp-gauge-note{flex:1;min-width:0;}.dp-gauge-val{flex:0 0 60px;font-size:14px;font-weight:800;text-align:right;}.dp-gauge-bar{flex:0 0 128px;min-width:0;}.dp-gauge-scale{display:flex;justify-content:space-between;font-size:9px;color:var(--dp-text4);margin-bottom:3px;}.dp-gauge-fill.tier-low{background:var(--dp-up);}.dp-gauge-fill.tier-mid{background:oklch(0.78 0.008 90);}.dp-gauge-fill.tier-high{background:var(--dp-down);}.dp-metric-nav{margin-bottom:14px;}.dp-metric-nav button{font-size:11.5px;padding:8px 6px;}.dp-metrics-detail{display:flex;gap:18px;align-items:flex-start;margin-bottom:14px;}.dp-metrics-detail-left{flex:1 1 52%;min-width:0;}.dp-metric-detail{display:none;margin-bottom:0;}.dp-metric-detail.active{display:block;}.dp-metrics-detail-right{flex:1 1 48%;min-width:0;background:oklch(0.97 0.004 90);border-radius:10px;padding:14px;}.dp-metrics-right-h{font-size:12px;font-weight:700;color:var(--dp-text3);margin-bottom:8px;}.dp-metrics-detail-left .dp-gauge-row{flex-wrap:wrap;gap:6px 10px;}.dp-metrics-detail-left .dp-gauge-nm{flex:1 1 auto;order:1;font-size:15px;}.dp-metrics-detail-left .dp-gauge-val{flex:0 0 auto;order:2;text-align:right;font-size:18px;}.dp-metrics-detail-left .dp-gauge-note{flex:1 1 100%;order:3;}.dp-metrics-detail-left .dp-gauge-bar{flex:1 1 100%;order:4;}.dp-metrics-empty{font-size:12.5px;color:var(--dp-text3);text-align:center;padding:30px 0;}.dp-peercmp{background:oklch(0.97 0.004 90);border-radius:10px;padding:12px 14px;margin-bottom:14px;}.dp-peercmp-h{font-size:11px;font-weight:700;color:var(--dp-text3);margin-bottom:10px;}.dp-peercmp-row{display:grid;grid-template-columns:74px 1fr 54px;align-items:center;gap:8px;margin-bottom:7px;}.dp-peercmp-row:last-child{margin-bottom:0;}.dp-peercmp-name{font-size:11.5px;color:var(--dp-text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.dp-peercmp-row.self .dp-peercmp-name{font-weight:800;color:var(--dp-text);}.dp-peercmp-track{background:oklch(0.91 0.004 90);border-radius:5px;height:6px;}.dp-peercmp-fill{background:var(--dp-text4);border-radius:5px;height:6px;}.dp-peercmp-row.self .dp-peercmp-fill{background:var(--dp-accent);}.dp-peercmp-val{font-size:11.5px;font-weight:700;text-align:right;}.dp-peercmp-row.self .dp-peercmp-val{color:var(--dp-accent);}
+.dp-tl{position:relative;padding-left:22px;}
+.dp-tl::before{content:'';position:absolute;left:5px;top:4px;bottom:4px;width:2px;background:var(--dp-border);border-radius:2px;}
+.dp-tl-item{position:relative;margin-bottom:18px;}
+.dp-tl-item:last-child{margin-bottom:0;}
+.dp-tl-dot{position:absolute;left:-21px;top:3px;width:10px;height:10px;border-radius:50%;background:var(--dp-accent);border:2px solid var(--dp-card);}
+.dp-tl-date{font-size:11px;font-weight:700;color:var(--dp-text4);margin-bottom:3px;}
+.dp-tl-title{font-size:13.5px;font-weight:700;margin-bottom:4px;line-height:1.4;}
+.dp-tl-body{font-size:12px;color:oklch(0.45 0.02 260);line-height:1.6;}
+.dp-thesis{display:grid;grid-template-columns:1fr 1fr;gap:28px;}
+.dp-thesis-t{font-size:13px;font-weight:700;margin-bottom:10px;}
+.dp-thesis-t.bull{color:var(--dp-up);}
+.dp-thesis-t.bear{color:var(--dp-down);}
+.dp-thesis-item{display:flex;gap:8px;padding:6px 0;font-size:12.5px;line-height:1.5;}
+.dp-thesis-item .dot{flex-shrink:0;}
+.dp-thesis-item.bull .dot{color:var(--dp-up);}
+.dp-thesis-item.bear .dot{color:var(--dp-down);}
+.dp-cons-th{text-align:left;font-size:11px;color:var(--dp-text4);font-weight:600;padding-bottom:8px;border-bottom:1px solid var(--dp-border);}
+.dp-cons-td{font-size:12.5px;padding:9px 0;border-bottom:1px solid var(--dp-border2);}
+.dp-cons-badge{font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;background:oklch(0.55 0.2 25 / 0.1);color:var(--dp-up);}
+.dp-cons-summary{display:flex;gap:20px;margin-top:14px;font-size:13px;}
+.dp-footer-note{font-size:11px;color:oklch(0.6 0.02 260);text-align:center;margin-top:20px;}.dp-news-toolbar{display:flex;align-items:center;gap:8px;margin-bottom:10px;}.dp-news-date-label{font-size:12px;color:var(--dp-text3);}.dp-news-date-select{font-size:12.5px;padding:4px 8px;border:1px solid var(--dp-border2);border-radius:6px;background:var(--dp-card);color:inherit;}.dp-news-empty{font-size:12.5px;color:var(--dp-text3);text-align:center;padding:12px 0;}.dp-news-list{display:flex;flex-direction:column;}.dp-news-item{display:block;padding:10px 0;border-bottom:1px solid var(--dp-border2);text-decoration:none;color:inherit;}.dp-news-item:last-child{border-bottom:none;}.dp-news-title{font-size:13px;font-weight:600;line-height:1.5;margin-bottom:4px;}.dp-news-item:hover .dp-news-title{color:var(--dp-accent);}.dp-news-meta{display:flex;gap:8px;font-size:11px;color:var(--dp-text4);}.dp-news-source{font-weight:600;}
+@media (max-width:640px){
+  .dp-sidenav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;}
+  .dp-sidenav button{flex:none;min-width:0;padding:8px 4px;font-size:11px;border-radius:6px;}
+  .dp-g2,.dp-thesis{grid-template-columns:1fr;gap:16px;}
+  .dp-stats{grid-template-columns:repeat(2,1fr);}
+  .dp-seg3{grid-template-columns:1fr;}
+  .dp-share4{grid-template-columns:repeat(2,1fr);}
+  .dp-price{font-size:32px;}
+  .dp-h1{font-size:30px;}
+  .dp{padding:1rem 18px 2rem;}
+  .dp-back{font-size:14px;}
+  .dp-ticker{font-size:14px;}
+  .dp-badge{font-size:13px;}
+  .dp-chg{font-size:17px;}
+  .dp-date{font-size:14px;}
+  .dp-stat-l{font-size:12.5px;}
+  .dp-stat-v{font-size:15.5px;}
+  .dp-summary-l{font-size:14.5px;}
+  .dp-summary-b{font-size:15px;}.dp-news-summary-l{font-size:14px;}.dp-news-summary-b{font-size:14.5px;}
+  .dp-logic-dir-h{font-size:15.5px;}
+  .dp-logic-txt{font-size:14.5px;}
+  .dp-logic-sub{font-size:13px;}
+  .dp-logic-impact{font-size:13px;}
+  .dp-logic-btn{font-size:13px;padding:6px 13px;}
+  .dp-logic-chart-l{font-size:13px;}
+  .dp-logic-chart-formula{font-size:13px;}
+  .dp-logic-chart-summary{font-size:16px;}
+  .dp-logic-chart-note{font-size:12px;}
+
+  .dp-openclose button{font-size:14px;}
+  .dp-acc-h span:first-child{font-size:16.5px;}
+  .dp-row2{font-size:14.5px;}
+  .dp-secl{font-size:13.5px;}
+  .dp-tab{font-size:14px;}
+  .dp-seg-t{font-size:14px;}
+  .dp-seg-d{font-size:13.5px;}
+  .dp-eps-y{font-size:12px;}
+  .dp-eps-v{font-size:18px;}
+  .dp-eps-n{font-size:11.5px;}
+  .dp-insight-t{font-size:14px;}
+  .dp-insight-b{font-size:14.5px;}
+  .dp-share-l{font-size:12.5px;}
+  .dp-share-v{font-size:16.5px;}
+  .dp-share-s{font-size:11.5px;}.dp-vscore-num{font-size:32px;}.dp-vscore-grade{font-size:14.5px;}.dp-vscore-sub{font-size:13px;}.dp-vscore-grid{grid-template-columns:repeat(2,1fr);}.dp-vscore-item .l{font-size:11px;}.dp-vscore-item .v{font-size:15px;}.dp-tscore-num{font-size:32px;}.dp-tscore-grade{font-size:14.5px;}.dp-tscore-sub{font-size:13px;}.dp-tscore-grid{grid-template-columns:repeat(2,1fr);}.dp-tscore-item .l{font-size:11px;}.dp-tscore-item .v{font-size:15px;}.dp-tscore-summary{font-size:13px;}
+  .dp-gauge-h span:first-child{font-size:14.5px;}
+  .dp-gauge-h span:last-child{font-size:15.5px;}
+  .dp-gauge-note{font-size:13.5px;}.dp-gauge-row{flex-wrap:wrap;gap:6px 10px;}.dp-gauge-nm{flex:1 1 auto;order:1;}.dp-gauge-val{flex:0 0 auto;order:2;text-align:right;}.dp-gauge-note{flex:1 1 100%;order:3;}.dp-gauge-bar{flex:1 1 100%;order:4;}.dp-gauge-scale{font-size:11px;}.dp-metrics-detail{flex-direction:column;gap:12px;}.dp-peercmp-h{font-size:13px;}.dp-peercmp-row{grid-template-columns:92px 1fr 62px;}.dp-peercmp-name{font-size:13px;}.dp-peercmp-val{font-size:13px;}
+  .dp-tl-date{font-size:12.5px;}
+  .dp-tl-title{font-size:15px;}
+  .dp-tl-body{font-size:14px;}
+  .dp-thesis-t{font-size:14.5px;}
+  .dp-thesis-item{font-size:14.5px;}
+  .dp-cons-th{font-size:12.5px;}
+  .dp-cons-td{font-size:14.5px;}
+  .dp-cons-badge{font-size:12.5px;}
+  .dp-cons-summary{font-size:14.5px;}.dp-news-date-select{font-size:13.5px;}.dp-news-title{font-size:14.5px;}.dp-news-meta{font-size:12.5px;}
+  .dp-footer-note{font-size:12.5px;}.dp-news-toolbar{display:flex;align-items:center;gap:8px;margin-bottom:10px;}.dp-news-date-label{font-size:12px;color:var(--dp-text3);}.dp-news-date-select{font-size:12.5px;padding:4px 8px;border:1px solid var(--dp-border2);border-radius:6px;background:var(--dp-card);color:inherit;}.dp-news-empty{font-size:12.5px;color:var(--dp-text3);text-align:center;padding:12px 0;}.dp-news-list{display:flex;flex-direction:column;}.dp-news-item{display:block;padding:10px 0;border-bottom:1px solid var(--dp-border2);text-decoration:none;color:inherit;}.dp-news-item:last-child{border-bottom:none;}.dp-news-title{font-size:13px;font-weight:600;line-height:1.5;margin-bottom:4px;}.dp-news-item:hover .dp-news-title{color:var(--dp-accent);}.dp-news-meta{display:flex;gap:8px;font-size:11px;color:var(--dp-text4);}.dp-news-source{font-weight:600;}
+}
+
+    #right-ad-rail{position:fixed;right:16px;top:50%;transform:translateY(-50%);z-index:40;}
+    @media (max-width:1400px){#right-ad-rail{display:none;}}
+</style>
+<link rel="stylesheet" href="../css/theme.css">
+<link rel="stylesheet" href="../css/report.css">
+
+<div class="dp">
+
+<a class="dp-back" href="index.html">← 미국 AI·데이터센터 종목</a>
+
+<header class="dp-head">
+<div class="dp-title-row">
+  <h1 class="dp-h1">루멘텀 홀딩스</h1>
+  <span class="dp-ticker">LITE</span>
+  <span class="dp-badge">나스닥 · 네트워크·광통신</span>
+</div>
+<div class="dp-price-row">
+  <div class="dp-price">$577.87</div>
+  <div class="dp-chg" style="color:var(--dp-down);">▼ -5.68%</div>
+  <div class="dp-date">2026.12.04 종가 기준(미 동부)</div>
+</div>
+</header>
+
+<div class="dp-stats">
+  <div class="dp-stat"><div class="dp-stat-l">52주 최고</div><div class="dp-stat-v">$1,143.00</div></div>
+  <div class="dp-stat"><div class="dp-stat-l">52주 최저</div><div class="dp-stat-v">$306.00</div></div>
+  <div class="dp-stat"><div class="dp-stat-l">시가총액</div><div class="dp-stat-v">524억 달러</div></div>
+  <div class="dp-stat"><div class="dp-stat-l">고점 대비</div><div class="dp-stat-v" style="color:var(--dp-down);">-49.4%</div></div>
+</div>
+
+<div class="dp-summary">
+  <div class="dp-summary-l">한눈에 보기 (최근 4분기 합산 · SEC 공시 기준)</div>
+  <div class="dp-share4" style="margin-top:8px;">
+    <div class="dp-share"><div class="dp-share-l">매출(TTM)</div><div class="dp-share-v">37억 달러</div><div class="dp-share-s">전년 대비 +103.2%</div></div>
+    <div class="dp-share"><div class="dp-share-l">영업이익률</div><div class="dp-share-v">23.5%</div><div class="dp-share-s">매출총이익률 45.9%</div></div>
+    <div class="dp-share"><div class="dp-share-l">PER</div><div class="dp-share-v">—</div><div class="dp-share-s">EPS $-89.47</div></div>
+    <div class="dp-share"><div class="dp-share-l">잉여현금흐름</div><div class="dp-share-v">4억 달러</div><div class="dp-share-s">FCF 수익률 0.7%</div></div>
+  </div>
+  <div class="dp-logic-chart-note" style="margin-top:10px;">재무는 SEC EDGAR XBRL(10-K·10-Q) 원본 수치, 주가·목표가는 네이버증권 해외주식 기준. 최근 분기 결산일 26.09. 투자 권고가 아니다.</div>
+</div>
+
+<nav class="dp-sidenav" id="dpSidenav">
+  <button type="button" data-id="tech" onclick="dpNavClick(event,'tech')">1. 기술적 분석</button>
+  <button type="button" data-id="fund" onclick="dpNavClick(event,'fund')">2. 기본적 분석</button>
+  <button type="button" data-id="valuation" onclick="dpNavClick(event,'valuation')">3. 투자지표</button>
+  <button type="button" data-id="cash" onclick="dpNavClick(event,'cash')">4. 현금흐름·재무</button>
+  <button type="button" data-id="consensus" onclick="dpNavClick(event,'consensus')">5. 목표주가</button>
+</nav>
+
+<!-- 1. 기술적 분석 -->
+<div class="dp-acc" id="dpAcc-tech">
+  <div class="dp-acc-body">
+    <div id="usChartControls" class="kc-controls"></div>
+    <svg id="usSvg" viewBox="0 0 720 240" width="100%" style="display:block;margin-bottom:16px;background:oklch(0.98 0.004 90);border-radius:10px;padding:4px;"></svg>
+    <div class="dp-g2">
+      <div>
+        <div class="dp-secl">이동평균선 현황 (12/04 기준)</div>
+        <div class="dp-row2"><span class="l">5일선 ($581.78)</span><span class="v dn">가격 하회</span></div><div class="dp-row2"><span class="l">20일선 ($558.70)</span><span class="v up">가격 상회</span></div><div class="dp-row2"><span class="l">60일선 ($786.02)</span><span class="v dn">가격 하회</span></div><div class="dp-row2"><span class="l">120일선 ($807.55)</span><span class="v dn">가격 하회</span></div>
+      </div>
+      <div>
+        <div class="dp-secl">핵심 가격대</div>
+        <div class="dp-row2"><span class="l">52주 최고</span><span class="v ">$1,143.00 (26/10/09)</span></div>
+        <div class="dp-row2"><span class="l">고점 대비</span><span class="v dn">-49.4%</span></div>
+        <div class="dp-row2"><span class="l">저점 대비</span><span class="v up">+88.8%</span></div>
+        <div class="dp-row2"><span class="l">52주 최저</span><span class="v ">$306.00 (25/12/04)</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. 기본적 분석 -->
+<div class="dp-acc" id="dpAcc-fund">
+  <div class="dp-acc-body">
+    <div class="dp-tab-row">
+      <button class="dp-tab active" id="dpFundAnnualBtn" onclick="dpSetFundTab('annual')">연간(10-K) · FY2026</button>
+      <button class="dp-tab" id="dpFundQuarterBtn" onclick="dpSetFundTab('quarter')">분기(10-Q) · 26.09</button>
+    </div>
+    <div id="dpFundAnnual">
+      <div class="dp-secl">매출액 추이 (달러)</div>
+      <svg id="fundAnnualChart" viewBox="0 0 680 150" width="100%" style="display:block;margin-bottom:16px;"></svg>
+      <div class="dp-secl">영업이익·순이익 추이 (달러)</div>
+      <svg id="fundAnnualChart2" viewBox="0 0 680 160" width="100%" style="display:block;margin-bottom:6px;"></svg>
+      <div style="font-size:10.5px;color:var(--dp-text4);margin-bottom:16px;">* SEC 10-K 연결 기준 · FY는 회계연도 종료 연도 · 억=1억 달러, 조=1조 달러</div>
+      <div class="dp-g2">
+        <div>
+          <div class="dp-row2"><span class="l">FY2026 매출액</span><span class="v up">30억 달러 (▲83.2%)</span></div><div class="dp-row2"><span class="l">FY2026 영업이익</span><span class="v up">5억 달러 (흑자전환)</span></div><div class="dp-row2"><span class="l">FY2026 순이익</span><span class="v dn">-69억 달러 (적자전환)</span></div><div class="dp-row2"><span class="l">영업이익률</span><span class="v ">17.4% (전년 -10.9%)</span></div>
+        </div>
+        <div>
+          <div class="dp-row2"><span class="l">매출총이익률</span><span class="v ">41.7%</span></div><div class="dp-row2"><span class="l">연구개발비 비중</span><span class="v ">11.8%</span></div><div class="dp-row2"><span class="l">희석 EPS</span><span class="v dn">$-92.96 (적자전환)</span></div><div class="dp-row2"><span class="l">5년 매출 연평균 성장률</span><span class="v ">+15.2%</span></div>
+        </div>
+      </div>
+      <div class="dp-secl">희석 EPS 5개년 추이 (주식분할 반영)</div>
+      <style>@media (max-width:640px){#dpFundAnnual .dp-eps-flow{flex-wrap:wrap;}#dpFundAnnual .dp-eps-card{flex:1 1 28%;min-width:84px;}#dpFundAnnual .dp-arrow{display:none;}}</style>
+      <div class="dp-eps-flow">
+        <div class="dp-eps-card"><div class="dp-eps-y">FY2022</div><div class="dp-eps-v">$2.68</div><div class="dp-eps-n">순이익 2억 달러</div></div>
+        <div class="dp-arrow">→</div>
+        <div class="dp-eps-card"><div class="dp-eps-y">FY2023</div><div class="dp-eps-v">$-1.93</div><div class="dp-eps-n">적자전환</div></div>
+        <div class="dp-arrow">→</div>
+        <div class="dp-eps-card"><div class="dp-eps-y">FY2024</div><div class="dp-eps-v">$-8.12</div><div class="dp-eps-n">적자지속</div></div>
+        <div class="dp-arrow">→</div>
+        <div class="dp-eps-card"><div class="dp-eps-y">FY2025</div><div class="dp-eps-v">$0.37</div><div class="dp-eps-n">흑자전환</div></div>
+        <div class="dp-arrow">→</div>
+        <div class="dp-eps-card now"><div class="dp-eps-y">FY2026</div><div class="dp-eps-v">$-92.96</div><div class="dp-eps-n">적자전환</div></div>
+      </div>
+      <div class="dp-insight">
+        <div class="dp-insight-t">연간 실적 핵심</div>
+        <div class="dp-insight-b">FY2022~FY2026 매출 17억 달러→30억 달러(연평균 +15.2%), 영업이익 3억 달러→5억 달러, 순이익 2억 달러→-69억 달러. 영업이익은 FY2026(5억 달러)가 5년 중 최고. 최근 회계연도 영업이익률 17.4%(전년 -10.9%), 매출총이익률 41.7%.</div>
+      </div>
+    </div>
+    <div id="dpFundQuarter" style="display:none;">
+      <div class="dp-secl">분기별 실적 (8개 분기, 24.12~26.09 결산)</div>
+      <nav class="dp-sidenav dp-metric-nav" id="dpQtrMetricNav">
+        <button type="button" data-qm="rev" class="active" onclick="dpShowQtrMetric('rev',this)">매출액</button>
+        <button type="button" data-qm="gp" onclick="dpShowQtrMetric('gp',this)">매출총이익</button>
+        <button type="button" data-qm="oi" onclick="dpShowQtrMetric('oi',this)">영업이익</button>
+        <button type="button" data-qm="pretax" onclick="dpShowQtrMetric('pretax',this)">세전이익</button>
+        <button type="button" data-qm="ni" onclick="dpShowQtrMetric('ni',this)">순이익</button>
+      </nav>
+      <div id="fundQtrChartTitle" style="font-size:11px;font-weight:700;color:var(--dp-text3);margin-bottom:4px;">매출액 — 분기 추이</div>
+      <svg id="fundQtrChart" viewBox="0 0 680 190" width="100%" style="display:block;margin-bottom:6px;"></svg>
+      <div style="font-size:10.5px;color:var(--dp-text4);margin-bottom:16px;">* SEC 10-Q 3개월 단독 실적. 회계연도 4분기는 10-K 연간 실적에서 1~3분기를 뺀 값. 분기 이름은 결산 연·월, 아래 ▲▼는 전년 동기 대비.</div>
+      <div class="dp-g2">
+        <div>
+          <div class="dp-row2"><span class="l">26.09 분기 매출액</span><span class="v up">13억 달러 (전년동기比 ▲136.5%)</span></div><div class="dp-row2"><span class="l">26.09 분기 영업이익</span><span class="v up">4억 달러 (전년동기比 ▲5270.1%)</span></div><div class="dp-row2"><span class="l">26.09 분기 순이익</span><span class="v up">4억 달러 (전년동기比 ▲8478.6%)</span></div><div class="dp-row2"><span class="l">분기 영업이익률</span><span class="v ">28.5%</span></div>
+        </div>
+        <div>
+          <div class="dp-row2"><span class="l">최근 4분기 매출(TTM)</span><span class="v ">37억 달러</span></div><div class="dp-row2"><span class="l">최근 4분기 순이익(TTM)</span><span class="v ">-66억 달러</span></div><div class="dp-row2"><span class="l">최근 4분기 희석 EPS</span><span class="v ">$-89.47</span></div><div class="dp-row2"><span class="l">26.09 부채비율</span><span class="v ">59.1%</span></div>
+        </div>
+      </div>
+      <div class="dp-insight">
+        <div class="dp-insight-t">분기 실적 핵심</div>
+        <div class="dp-insight-b">최근 분기(26.09 결산) 매출 13억 달러, 영업이익 4억 달러로 1년 전보다 각각 ▲136.5%, ▲5270.1%, 직전 분기 대비 ▲25.5%, ▲28.8%. 분기 영업이익률 28.5%. 최근 4분기 합산(TTM) 매출 37억 달러은 그 전 4분기보다 +103.2%.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 3. 투자지표 -->
+<div class="dp-acc" id="dpAcc-valuation">
+  <div class="dp-acc-body">
+    <div class="dp-share4">
+      <div class="dp-share"><div class="dp-share-l">EPS(TTM)</div><div class="dp-share-v">$-89.47</div><div class="dp-share-s">전년 대비 -5589.0%</div></div>
+      <div class="dp-share"><div class="dp-share-l">BPS</div><div class="dp-share-v">$50.41</div><div class="dp-share-s">26.09 말</div></div>
+      <div class="dp-share"><div class="dp-share-l">주당 배당(FY2026)</div><div class="dp-share-v">없음</div><div class="dp-share-s"></div></div>
+      <div class="dp-share"><div class="dp-share-l">발행주식</div><div class="dp-share-v">0.9억 주</div><div class="dp-share-s">2026-10-28 기준</div></div>
+    </div>
+    <nav class="dp-sidenav dp-metric-nav" id="dpMetricNav">
+      <button type="button" data-metric="per" class="active" onclick="dpShowMetricChart('per',this)">PER</button>
+      <button type="button" data-metric="pbr" onclick="dpShowMetricChart('pbr',this)">PBR</button>
+      <button type="button" data-metric="roe" onclick="dpShowMetricChart('roe',this)">ROE</button>
+      <button type="button" data-metric="opm" onclick="dpShowMetricChart('opm',this)">영업이익률</button>
+      <button type="button" data-metric="growth" onclick="dpShowMetricChart('growth',this)">매출성장률</button>
+      <button type="button" data-metric="fcf" onclick="dpShowMetricChart('fcf',this)">FCF 수익률</button>
+    </nav>
+    <div class="dp-metrics-detail">
+      <div class="dp-metrics-detail-left">
+        <div class="dp-gauge dp-metric-detail active" data-metric="per">
+      <div class="dp-gauge-row">
+        <div class="dp-gauge-nm">PER (최근 4분기 EPS)</div>
+        <div class="dp-gauge-note">$577.87 ÷ $-89.47</div>
+        <div class="dp-gauge-val">—</div>
+        <div class="dp-gauge-bar">
+          <div class="dp-gauge-scale"><span>저(10x)</span><span>적정(20x)</span><span>고(35x)</span></div>
+          <div class="dp-gauge-track"><div class="dp-gauge-fill" style="width:2%;"></div></div>
+        </div>
+      </div>
+      <div class="dp-insight" style="margin-top:12px;">
+        <div class="dp-insight-t">해석</div>
+        <div class="dp-insight-b">최근 4분기 순이익이 적자라 PER을 계산할 수 없다.</div>
+      </div>
+    </div>
+        <div class="dp-gauge dp-metric-detail" data-metric="pbr">
+      <div class="dp-gauge-row">
+        <div class="dp-gauge-nm">PBR</div>
+        <div class="dp-gauge-note">시가총액 524억 달러 ÷ 자기자본 46억 달러</div>
+        <div class="dp-gauge-val">11.46x</div>
+        <div class="dp-gauge-bar">
+          <div class="dp-gauge-scale"><span>저(1x)</span><span>적정(3x)</span><span>고(10x)</span></div>
+          <div class="dp-gauge-track"><div class="dp-gauge-fill" style="width:100%;"></div></div>
+        </div>
+      </div>
+      <div class="dp-insight" style="margin-top:12px;">
+        <div class="dp-insight-t">해석</div>
+        <div class="dp-insight-b">장부가치 대비 11.5배. 그룹 중앙값 12.9배 대비 11% 싸다. 자사주 매입이 많은 미국 기업은 자본이 줄어 PBR이 높게 나오는 경향이 있다.</div>
+      </div>
+    </div>
+        <div class="dp-gauge dp-metric-detail" data-metric="roe">
+      <div class="dp-gauge-row">
+        <div class="dp-gauge-nm">ROE (최근 4분기)</div>
+        <div class="dp-gauge-note">순이익(TTM) -66억 달러 ÷ 평균 자기자본</div>
+        <div class="dp-gauge-val">-245.8%</div>
+        <div class="dp-gauge-bar">
+          <div class="dp-gauge-scale"><span>저(0%)</span><span>적정(15%)</span><span>고(30%)</span></div>
+          <div class="dp-gauge-track"><div class="dp-gauge-fill" style="width:2%;"></div></div>
+        </div>
+      </div>
+      <div class="dp-insight" style="margin-top:12px;">
+        <div class="dp-insight-t">해석</div>
+        <div class="dp-insight-b">자기자본으로 연 -245.8%를 번다. 그룹 중앙값 28.2% 대비 -274.0%p.</div>
+      </div>
+    </div>
+        <div class="dp-gauge dp-metric-detail" data-metric="opm">
+      <div class="dp-gauge-row">
+        <div class="dp-gauge-nm">영업이익률 (최근 4분기)</div>
+        <div class="dp-gauge-note">영업이익 9억 달러 ÷ 매출 37억 달러 · 매출총이익률 45.9%</div>
+        <div class="dp-gauge-val">23.5%</div>
+        <div class="dp-gauge-bar">
+          <div class="dp-gauge-scale"><span>저(0%)</span><span>적정(15%)</span><span>고(40%)</span></div>
+          <div class="dp-gauge-track"><div class="dp-gauge-fill" style="width:47%;"></div></div>
+        </div>
+      </div>
+      <div class="dp-insight" style="margin-top:12px;">
+        <div class="dp-insight-t">해석</div>
+        <div class="dp-insight-b">매출 100달러당 영업이익 23달러. 그룹 중앙값 28.1% 대비 -4.6%p.</div>
+      </div>
+    </div>
+        <div class="dp-gauge dp-metric-detail" data-metric="growth">
+      <div class="dp-gauge-row">
+        <div class="dp-gauge-nm">매출성장률 (최근 4분기, 전년 대비)</div>
+        <div class="dp-gauge-note">TTM 매출 37억 달러 vs 직전 4분기 18억 달러 · EPS 성장률 -5589.0%</div>
+        <div class="dp-gauge-val">+103.2%</div>
+        <div class="dp-gauge-bar">
+          <div class="dp-gauge-scale"><span>저(-20%)</span><span>적정(10%)</span><span>고(+50%)</span></div>
+          <div class="dp-gauge-track"><div class="dp-gauge-fill" style="width:100%;"></div></div>
+        </div>
+      </div>
+      <div class="dp-insight" style="margin-top:12px;">
+        <div class="dp-insight-t">해석</div>
+        <div class="dp-insight-b">최근 4분기 매출이 1년 전 같은 기간보다 +103.2%. 그룹 중앙값 40.7% 대비 +62.5%p.</div>
+      </div>
+    </div>
+        <div class="dp-gauge dp-metric-detail" data-metric="fcf">
+      <div class="dp-gauge-row">
+        <div class="dp-gauge-nm">FCF 수익률</div>
+        <div class="dp-gauge-note">잉여현금흐름(TTM) 4억 달러 = 영업현금흐름 10억 달러 − 설비투자 6억 달러 · 시가총액 524억 달러</div>
+        <div class="dp-gauge-val">0.7%</div>
+        <div class="dp-gauge-bar">
+          <div class="dp-gauge-scale"><span>저(0%)</span><span>적정(4%)</span><span>고(8%)</span></div>
+          <div class="dp-gauge-track"><div class="dp-gauge-fill" style="width:7%;"></div></div>
+        </div>
+      </div>
+      <div class="dp-insight" style="margin-top:12px;">
+        <div class="dp-insight-t">해석</div>
+        <div class="dp-insight-b">시가총액 대비 연 0.7%의 현금을 남긴다. 그룹 중앙값 2.0% 대비 -1.3%p.</div>
+      </div>
+    </div>
+      </div>
+      <div class="dp-metrics-detail-right" id="dpMetricChartPanel">
+        <div class="dp-metrics-right-h" id="dpMetricChartTitle">네트워크·광통신 PER 비교</div>
+        <svg id="dpMetricChart" viewBox="0 0 300 240" width="100%" style="display:block;"></svg>
+      </div>
+    </div>
+    <div id="dpPeerDataSource" style="display:none;">
+      <!-- dp-peercmp-per:start -->
+    <div class="dp-peercmp">
+      <div class="dp-peercmp-h">네트워크·광통신 PER 비교</div>
+      <div class="dp-peercmp-row">
+        <div class="dp-peercmp-name">아스테라</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:100%;"></div></div>
+        <div class="dp-peercmp-val">80.3x</div>
+      </div>
+      <div class="dp-peercmp-row">
+        <div class="dp-peercmp-name">시에나</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:77%;"></div></div>
+        <div class="dp-peercmp-val">62.1x</div>
+      </div>
+      <div class="dp-peercmp-row">
+        <div class="dp-peercmp-name">아리스타</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:66%;"></div></div>
+        <div class="dp-peercmp-val">52.8x</div>
+      </div>
+      <div class="dp-peercmp-row">
+        <div class="dp-peercmp-name">코히런트</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:63%;"></div></div>
+        <div class="dp-peercmp-val">50.6x</div>
+      </div>
+      <div class="dp-peercmp-row">
+        <div class="dp-peercmp-name">크레도</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:40%;"></div></div>
+        <div class="dp-peercmp-val">32.0x</div>
+      </div>
+    </div>
+    <!-- dp-peercmp-per:end -->
+      <!-- dp-peercmp-pbr:start -->
+    <div class="dp-peercmp">
+      <div class="dp-peercmp-h">네트워크·광통신 PBR 비교</div>
+      <div class="dp-peercmp-row">
+        <div class="dp-peercmp-name">아스테라</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:100%;"></div></div>
+        <div class="dp-peercmp-val">17.6x</div>
+      </div>
+      <div class="dp-peercmp-row">
+        <div class="dp-peercmp-name">아리스타</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:86%;"></div></div>
+        <div class="dp-peercmp-val">15.1x</div>
+      </div>
+      <div class="dp-peercmp-row">
+        <div class="dp-peercmp-name">시에나</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:73%;"></div></div>
+        <div class="dp-peercmp-val">12.9x</div>
+      </div>
+      <div class="dp-peercmp-row self">
+        <div class="dp-peercmp-name">루멘텀</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:65%;"></div></div>
+        <div class="dp-peercmp-val">11.5x</div>
+      </div>
+      <div class="dp-peercmp-row">
+        <div class="dp-peercmp-name">크레도</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:37%;"></div></div>
+        <div class="dp-peercmp-val">6.5x</div>
+      </div>
+      <div class="dp-peercmp-row">
+        <div class="dp-peercmp-name">코히런트</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:24%;"></div></div>
+        <div class="dp-peercmp-val">4.2x</div>
+      </div>
+    </div>
+    <!-- dp-peercmp-pbr:end -->
+      <!-- dp-peercmp-roe:start -->
+    <div class="dp-peercmp">
+      <div class="dp-peercmp-h">네트워크·광통신 ROE 비교</div>
+      <div class="dp-peercmp-row">
+        <div class="dp-peercmp-name">아리스타</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:14%;"></div></div>
+        <div class="dp-peercmp-val">33.5%</div>
+      </div>
+      <div class="dp-peercmp-row">
+        <div class="dp-peercmp-name">크레도</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:12%;"></div></div>
+        <div class="dp-peercmp-val">28.7%</div>
+      </div>
+      <div class="dp-peercmp-row">
+        <div class="dp-peercmp-name">아스테라</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:11%;"></div></div>
+        <div class="dp-peercmp-val">28.2%</div>
+      </div>
+      <div class="dp-peercmp-row">
+        <div class="dp-peercmp-name">시에나</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:9%;"></div></div>
+        <div class="dp-peercmp-val">22.4%</div>
+      </div>
+      <div class="dp-peercmp-row">
+        <div class="dp-peercmp-name">코히런트</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:5%;"></div></div>
+        <div class="dp-peercmp-val">11.2%</div>
+      </div>
+      <div class="dp-peercmp-row self">
+        <div class="dp-peercmp-name">루멘텀</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:100%;"></div></div>
+        <div class="dp-peercmp-val">-245.8%</div>
+      </div>
+    </div>
+    <!-- dp-peercmp-roe:end -->
+      <!-- dp-peercmp-opm:start -->
+    <div class="dp-peercmp">
+      <div class="dp-peercmp-h">네트워크·광통신 영업이익률 비교</div>
+      <div class="dp-peercmp-row">
+        <div class="dp-peercmp-name">아리스타</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:100%;"></div></div>
+        <div class="dp-peercmp-val">43.8%</div>
+      </div>
+      <div class="dp-peercmp-row">
+        <div class="dp-peercmp-name">크레도</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:70%;"></div></div>
+        <div class="dp-peercmp-val">30.6%</div>
+      </div>
+      <div class="dp-peercmp-row">
+        <div class="dp-peercmp-name">아스테라</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:58%;"></div></div>
+        <div class="dp-peercmp-val">25.5%</div>
+      </div>
+      <div class="dp-peercmp-row self">
+        <div class="dp-peercmp-name">루멘텀</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:54%;"></div></div>
+        <div class="dp-peercmp-val">23.5%</div>
+      </div>
+      <div class="dp-peercmp-row">
+        <div class="dp-peercmp-name">시에나</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:28%;"></div></div>
+        <div class="dp-peercmp-val">12.3%</div>
+      </div>
+    </div>
+    <!-- dp-peercmp-opm:end -->
+      <!-- dp-peercmp-growth:start -->
+    <div class="dp-peercmp">
+      <div class="dp-peercmp-h">네트워크·광통신 매출성장률 비교</div>
+      <div class="dp-peercmp-row">
+        <div class="dp-peercmp-name">크레도</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:100%;"></div></div>
+        <div class="dp-peercmp-val">134.0%</div>
+      </div>
+      <div class="dp-peercmp-row">
+        <div class="dp-peercmp-name">아스테라</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:86%;"></div></div>
+        <div class="dp-peercmp-val">115.2%</div>
+      </div>
+      <div class="dp-peercmp-row self">
+        <div class="dp-peercmp-name">루멘텀</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:77%;"></div></div>
+        <div class="dp-peercmp-val">103.2%</div>
+      </div>
+      <div class="dp-peercmp-row">
+        <div class="dp-peercmp-name">아리스타</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:30%;"></div></div>
+        <div class="dp-peercmp-val">40.7%</div>
+      </div>
+      <div class="dp-peercmp-row">
+        <div class="dp-peercmp-name">시에나</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:24%;"></div></div>
+        <div class="dp-peercmp-val">32.6%</div>
+      </div>
+      <div class="dp-peercmp-row">
+        <div class="dp-peercmp-name">코히런트</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:23%;"></div></div>
+        <div class="dp-peercmp-val">30.8%</div>
+      </div>
+    </div>
+    <!-- dp-peercmp-growth:end -->
+      <!-- dp-peercmp-fcf:start -->
+    <div class="dp-peercmp">
+      <div class="dp-peercmp-h">네트워크·광통신 FCF 수익률 비교</div>
+      <div class="dp-peercmp-row">
+        <div class="dp-peercmp-name">크레도</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:71%;"></div></div>
+        <div class="dp-peercmp-val">2.7%</div>
+      </div>
+      <div class="dp-peercmp-row">
+        <div class="dp-peercmp-name">시에나</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:54%;"></div></div>
+        <div class="dp-peercmp-val">2.1%</div>
+      </div>
+      <div class="dp-peercmp-row">
+        <div class="dp-peercmp-name">아리스타</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:53%;"></div></div>
+        <div class="dp-peercmp-val">2.0%</div>
+      </div>
+      <div class="dp-peercmp-row">
+        <div class="dp-peercmp-name">아스테라</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:26%;"></div></div>
+        <div class="dp-peercmp-val">1.0%</div>
+      </div>
+      <div class="dp-peercmp-row self">
+        <div class="dp-peercmp-name">루멘텀</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:18%;"></div></div>
+        <div class="dp-peercmp-val">0.7%</div>
+      </div>
+      <div class="dp-peercmp-row">
+        <div class="dp-peercmp-name">코히런트</div>
+        <div class="dp-peercmp-track"><div class="dp-peercmp-fill" style="width:100%;"></div></div>
+        <div class="dp-peercmp-val">-3.8%</div>
+      </div>
+    </div>
+    <!-- dp-peercmp-fcf:end -->
+    </div>
+    <div style="font-size:10.5px;color:var(--dp-text4);margin-top:8px;">비교 그룹: 아리스타 네트웍스, 시에나, 코히런트, 루멘텀 홀딩스, 크레도 테크놀로지 그룹 홀딩, 아스테라 랩스 · 모두 최근 4분기(TTM) SEC 공시 기준 · 2026-12-07 계산</div>
+  </div>
+</div>
+
+<!-- 4. 현금흐름·재무 -->
+<div class="dp-acc" id="dpAcc-cash">
+  <div class="dp-acc-body">
+    <div class="dp-secl">영업현금흐름·설비투자·잉여현금흐름 (연간, 달러)</div>
+    <svg id="cfChart" viewBox="0 0 680 170" width="100%" style="display:block;margin-bottom:6px;"></svg>
+    <div style="font-size:10.5px;color:var(--dp-text4);margin-bottom:16px;">* 막대: 영업현금흐름(회색)·설비투자(보라) · 선: 잉여현금흐름(영업현금흐름−설비투자)</div>
+    <div class="dp-g2">
+      <div>
+        <div class="dp-row2"><span class="l">영업현금흐름(TTM)</span><span class="v ">10억 달러</span></div><div class="dp-row2"><span class="l">설비투자(TTM)</span><span class="v ">6억 달러</span></div><div class="dp-row2"><span class="l">잉여현금흐름(TTM)</span><span class="v up">4억 달러</span></div><div class="dp-row2"><span class="l">FY2026 자사주 매입·배당</span><span class="v ">— · —</span></div>
+      </div>
+      <div>
+        <div class="dp-row2"><span class="l">26.09 현금+단기투자</span><span class="v ">20억 달러</span></div><div class="dp-row2"><span class="l">차입금(장·단기)</span><span class="v ">14억 달러</span></div><div class="dp-row2"><span class="l">순현금</span><span class="v up">6억 달러</span></div><div class="dp-row2"><span class="l">부채비율(부채÷자본)</span><span class="v ">59.1%</span></div>
+      </div>
+    </div>
+    <div class="dp-insight">
+      <div class="dp-insight-t">현금흐름·재무 핵심</div>
+      <div class="dp-insight-b">최근 4분기 영업현금흐름 10억 달러 중 62.9%를 설비투자에 썼고 잉여현금흐름은 4억 달러. 26.09 기준 순현금 6억 달러, 부채비율 59.1%.</div>
+    </div>
+  </div>
+</div>
+
+<!-- 5. 목표주가 -->
+<div class="dp-acc" id="dpAcc-consensus">
+  <div class="dp-acc-body">
+    <div class="dp-share4">
+      <div class="dp-share"><div class="dp-share-l">평균 목표가</div><div class="dp-share-v">$1,017.70</div><div class="dp-share-s">현재가 대비 +76.1%</div></div>
+      <div class="dp-share"><div class="dp-share-l">최고 목표가</div><div class="dp-share-v">$1,400.00</div><div class="dp-share-s"></div></div>
+      <div class="dp-share"><div class="dp-share-l">최저 목표가</div><div class="dp-share-v">$600.00</div><div class="dp-share-s"></div></div>
+      <div class="dp-share"><div class="dp-share-l">투자의견 평균</div><div class="dp-share-v">4.00</div><div class="dp-share-s">매수 (5점 만점)</div></div>
+    </div>
+    <div style="font-size:10.5px;color:var(--dp-text4);margin-top:8px;">네이버증권 해외주식 컨센서스(2026-11-26 기준). 주가가 급변하면 목표가가 늦게 따라와 괴리가 커 보일 수 있다.</div>
+  </div>
+</div>
+
+</div>
+<script>
+const SECTION_IDS = ['tech','fund','valuation','cash','consensus'];
+let _dpTechDrawn = false, _dpAnnualDrawn = false, _dpQtrDrawn = false, _dpCashDrawn = false; let _dpMetricChartInit = false;
+function dpEnsureLazyDraw(id) {
+  if (id === 'tech' && !_dpTechDrawn) {
+    _dpTechDrawn = true;
+    renderCandleChart({svgId:'usSvg', controlsId:'usChartControls', data: data, fmtValue: v => '$' + v.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}), unit: ''});
+  }
+  if (id === 'fund' && !_dpAnnualDrawn) { _dpAnnualDrawn = true; drawAnnualChart(); }
+  if (id === 'cash' && !_dpCashDrawn) { _dpCashDrawn = true; drawCfChart(); }
+  if (id === 'valuation' && !_dpMetricChartInit) {
+    _dpMetricChartInit = true;
+    dpParsePeerData();
+    dpShowMetricChart('per', document.querySelector('#dpMetricNav button'));
+  }
+}
+const dpPeerData = {};
+function dpParsePeerData() {
+  const container = document.getElementById('dpPeerDataSource');
+  if (!container) return;
+  let currentId = null;
+  container.childNodes.forEach((node) => {
+    if (node.nodeType === Node.COMMENT_NODE) {
+      const m = node.nodeValue.match(/dp-peercmp-(\w+):start/);
+      if (m) currentId = m[1];
+      if (/:end/.test(node.nodeValue)) currentId = null;
+      return;
+    }
+    if (node.nodeType === Node.ELEMENT_NODE && currentId && node.classList.contains('dp-peercmp')) {
+      const header = node.querySelector('.dp-peercmp-h')?.textContent || '';
+      const rows = Array.from(node.querySelectorAll('.dp-peercmp-row')).map((r) => ({
+        name: r.querySelector('.dp-peercmp-name')?.textContent || '',
+        val: r.querySelector('.dp-peercmp-val')?.textContent || '',
+        isSelf: r.classList.contains('self'),
+      }));
+      dpPeerData[currentId] = { header, rows };
+    }
+  });
+}
+function dpShowMetricChart(metricId, el) {
+  document.querySelectorAll('#dpMetricNav button').forEach((b) => b.classList.toggle('active', b.dataset.metric === metricId));
+  document.querySelectorAll('.dp-metric-detail').forEach((d) => d.classList.toggle('active', d.dataset.metric === metricId));
+
+  const svg = document.getElementById('dpMetricChart');
+  const titleEl = document.getElementById('dpMetricChartTitle');
+  const panel = document.getElementById('dpMetricChartPanel');
+  svg.innerHTML = '';
+  const oldEmpty = panel.querySelector('.dp-metrics-empty');
+  if (oldEmpty) oldEmpty.remove();
+  const chartWrap = svg.closest('.kc-chart-wrap') || svg;
+  chartWrap.style.display = 'block';
+
+  const data = dpPeerData[metricId];
+  if (!data) {
+    titleEl.textContent = '동종업종 비교';
+    chartWrap.style.display = 'none';
+    const empty = document.createElement('div');
+    empty.className = 'dp-metrics-empty';
+    empty.textContent = '이 지표는 동종업종 비교 데이터가 없습니다.';
+    panel.appendChild(empty);
+    return;
+  }
+  titleEl.textContent = data.header;
+  const rows = data.rows
+    .map((r) => ({ ...r, num: parseFloat(r.val.replace(/[^0-9.-]/g, '')) }))
+    .filter((r) => !isNaN(r.num));
+  if (rows.length === 0) return;
+  const W = 300, H = 240, pL = 8, pR = 8, pT = 18, pB = 46;
+  const cW = W - pL - pR, cH = H - pT - pB;
+  rows.sort((a, b) => b.num - a.num);   // 음수(EPS 감소·ROE 적자)는 0 아래 막대 — 절댓값 막대면 -39%가 +26%보다 높게 보였음
+  const hi = Math.max(0, ...rows.map((r) => r.num)), lo = Math.min(0, ...rows.map((r) => r.num));
+  const pad = (hi - lo) * 0.15, top0 = hi > 0 ? hi + pad : 0, bot0 = lo < 0 ? lo - pad : 0, span = (top0 - bot0) || 1;
+  const groupW = cW / rows.length;
+  const barW = Math.min(34, groupW * 0.5);
+  function py(v) { return pT + cH * (top0 - v) / span; }
+  [0, 0.25, 0.5, 0.75, 1].forEach((f) => {
+    const y = pT + cH * (1 - f);
+    svg.appendChild(svgEl('line', { x1: pL, x2: W - pR, y1: y, y2: y, stroke: 'oklch(0.91 0.005 90)', 'stroke-width': 1 }));
+  });
+  if (lo < 0) svg.appendChild(svgEl('line', { x1: pL, x2: W - pR, y1: py(0), y2: py(0), stroke: 'oklch(0.7 0.01 90)', 'stroke-width': 1 }));
+  rows.forEach((r, i) => {
+    const gx = pL + i * groupW + groupW / 2;
+    const top = py(r.num);
+    const base = pT + cH;
+    const color = r.isSelf ? 'var(--dp-accent)' : 'oklch(0.75 0.01 90)';
+    const zero = py(0);
+    svg.appendChild(svgEl('rect', { x: gx - barW / 2, y: Math.min(top, zero), width: barW, height: Math.max(Math.abs(zero - top), 1), fill: color, rx: 3 }));
+    const t1 = svgEl('text', { x: gx, y: r.num < 0 ? top + 12 : top - 6, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': r.isSelf ? 800 : 600, fill: r.isSelf ? 'var(--dp-accent)' : 'oklch(0.5 0.02 260)' });
+    t1.textContent = r.val;
+    svg.appendChild(t1);
+    const label = r.name.length > 5 ? r.name.slice(0, 5) + '…' : r.name;
+    const t2 = svgEl('text', { x: gx, y: base + 14, 'text-anchor': 'middle', 'font-size': 9, 'font-weight': r.isSelf ? 800 : 400, fill: r.isSelf ? 'var(--dp-accent)' : 'oklch(0.5 0.02 260)' });
+    t2.textContent = label;
+    svg.appendChild(t2);
+    if (r.isSelf) {
+      const t3 = svgEl('text', { x: gx, y: base + 26, 'text-anchor': 'middle', 'font-size': 8, 'font-weight': 700, fill: 'var(--dp-accent)' });
+      t3.textContent = '(자사)';
+      svg.appendChild(t3);
+    }
+  });
+  addChartExpandButton(svg);
+}
+function dpToggle(id) {
+  const el = document.getElementById('dpAcc-' + id);
+  const willOpen = !el.classList.contains('open');
+  el.classList.toggle('open', willOpen);
+  if (willOpen) { dpEnsureLazyDraw(id); setActiveNav(id); }
+}
+function dpOpenAll() {
+  SECTION_IDS.forEach((id) => {
+    document.getElementById('dpAcc-' + id).classList.add('open');
+    dpEnsureLazyDraw(id);
+  });
+}
+function dpCloseAll() {
+  SECTION_IDS.forEach((id) => {
+    document.getElementById('dpAcc-' + id).classList.remove('open');
+  });
+}
+function setActiveNav(id) {
+  document.querySelectorAll('#dpSidenav button').forEach((a) => {
+    a.classList.toggle('active', a.dataset.id === id);
+  });
+}
+function dpNavClick(e, id) {
+  SECTION_IDS.forEach((sid) => {
+    document.getElementById('dpAcc-' + sid).classList.toggle('open', sid === id);
+  });
+  dpEnsureLazyDraw(id);
+  setActiveNav(id);
+}
+window.addEventListener('DOMContentLoaded', () => {
+  if ('IntersectionObserver' in window) {
+    const dpNavObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) setActiveNav(entry.target.id.replace('dpAcc-', ''));
+      });
+    }, { rootMargin: '-15% 0px -70% 0px' });
+    SECTION_IDS.forEach((id) => {
+      const el = document.getElementById('dpAcc-' + id);
+      if (el) dpNavObserver.observe(el);
+    });
+  }
+});
+
+function dpSetFundTab(tab) {
+  const isAnnual = tab === 'annual';
+  document.getElementById('dpFundAnnual').style.display = isAnnual ? '' : 'none';
+  document.getElementById('dpFundQuarter').style.display = isAnnual ? 'none' : '';
+  document.getElementById('dpFundAnnualBtn').classList.toggle('active', isAnnual);
+  document.getElementById('dpFundQuarterBtn').classList.toggle('active', !isAnnual);
+  if (!isAnnual && !_dpQtrDrawn) { _dpQtrDrawn = true; drawQtrChart(); }
+}
+
+function cssVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function svgEl(tag,attrs){
+  const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const k in attrs) e.setAttribute(k,attrs[k]);
+  return e;
+}
+
+
+const FUND={"cats": ["FY2022", "FY2023", "FY2024", "FY2025", "FY2026"], "rev": [1712600000, 1767000000, 1359200000, 1645000000, 3014000000], "oi": [303300000, -115700000, -434000000, -180100000, 524800000], "nip": [198900000, -131600000, -546500000, 25900000, -6935100000], "qLabels": ["24.12", "25.03", "25.06", "25.09", "25.12", "26.03", "26.06", "26.09"], "q": {"rev": [402200000, 425200000, 480700000, 533800000, 665500000, 808400000, 1006300000, 1262600000], "gp": [99600000, 122500000, 159900000, 181500000, 240100000, 357000000, 477300000, 644000000], "oi": [-51600000, -37700000, -8400000, 6700000, 64300000, 174500000, 279300000, 359800000], "pretax": [null, null, null, null, null, null, null, null], "ni": [-60900000, -44100000, 213300000, 4200000, 78200000, 144200000, -7161700000, 360300000]}, "cfCats": ["FY2022", "FY2023", "FY2024", "FY2025", "FY2026"], "ocf": [459300000, 179800000, 24700000, 126300000, 751400000], "capex": [91200000, 128500000, 133000000, 231000000, 451300000], "fcf": [368100000, 51300000, -108300000, -104700000, 300100000], "buyback": [543900000, 175600000, 0, 0, null], "div": [null, null, null, null, null]};
+const qtrMetricLabel={rev:'매출액',gp:'매출총이익',oi:'영업이익',pretax:'세전이익',ni:'순이익'};
+const qtrMetricColor={rev:'#8B93A0',gp:'#4E8FB8',oi:null,pretax:'#7C5CBF',ni:'#1D9E75'};
+let _qtrCurrentMetric=(document.querySelector('#dpQtrMetricNav button')||{dataset:{qm:'oi'}}).dataset.qm;
+function fundUnit(vals){ const m=Math.max(...vals.filter(v=>v!=null).map(Math.abs),0); return m>=1e12?[1e12,'조']:[1e8,'억']; }
+function fundFmt(v,u){ if(v==null) return '—'; const x=v/u[0]; return (u[1]==='조'?(Math.abs(x)>=10?x.toFixed(1):x.toFixed(2)):Math.round(x).toLocaleString())+u[1]; }
+function fundAxis(svg,W,pL,pR,py,lo,hi){
+  const g=oklchGrid();
+  [0,0.25,0.5,0.75,1].forEach(f=>{ const y=py(lo+(hi-lo)*f); svg.appendChild(svgEl('line',{x1:pL,x2:W-pR,y1:y,y2:y,stroke:g,'stroke-width':1})); });
+  if(lo<0) svg.appendChild(svgEl('line',{x1:pL,x2:W-pR,y1:py(0),y2:py(0),stroke:'oklch(0.6 0.01 260)','stroke-width':1}));
+}
+function oklchGrid(){ return 'oklch(0.91 0.005 90)'; }
+function fundRange(vals,padTop){ const v=vals.filter(x=>x!=null); let hi=Math.max(0,...v), lo=Math.min(0,...v); const span=(hi-lo)||1; return [lo<0?lo-span*0.12:0, hi+span*padTop]; }
+function fundBars(svg,o){
+  const {W,H,pL,pR,pT,pB,cats,vals,col,u,barF,maxBar,font,yoy}=o;
+  const cW=W-pL-pR,cH=H-pT-pB, [lo,hi]=fundRange(o.rangeVals||vals,o.pad||0.18);
+  const py=v=>pT+cH*(1-(v-lo)/(hi-lo));
+  fundAxis(svg,W,pL,pR,py,lo,hi);
+  const gw=cW/cats.length, bw=Math.min(gw*barF,maxBar);
+  cats.forEach((c,i)=>{
+    const gx=pL+i*gw+gw/2, v=vals[i];
+    if(v!=null){
+      const y0=py(0), y1=py(v);
+      svg.appendChild(svgEl('rect',{x:gx-bw/2,y:Math.min(y0,y1),width:bw,height:Math.max(1,Math.abs(y1-y0)),fill:v<0?'#D85A30':col,rx:2}));
+    }
+    const ty=v==null?py(0)-6:(v>=0?py(v)-6:py(v)+12);
+    const t=svgEl('text',{x:gx,y:ty,'text-anchor':'middle','font-size':font,fill:v!=null&&v<0?'#D85A30':col,'font-weight':700});
+    t.textContent=fundFmt(v,u); svg.appendChild(t);
+    if(yoy&&yoy[i]){ const t3=svgEl('text',{x:gx,y:H-pB+24,'text-anchor':'middle','font-size':8.5,fill:'oklch(0.55 0.02 260)'}); t3.textContent=yoy[i]; svg.appendChild(t3); }
+    const t2=svgEl('text',{x:gx,y:H-pB+13,'text-anchor':'middle','font-size':10,fill:'oklch(0.5 0.02 260)'});
+    t2.textContent=c; svg.appendChild(t2);
+  });
+  return py;
+}
+function fundYoy(a,b){ if(a==null||b==null) return ''; if(a>0&&b>0){ const r=(b/a-1)*100; return (r>=0?'▲':'▼')+Math.abs(r).toFixed(Math.abs(r)<10?1:0)+'%'; } if(a<=0&&b>0) return '흑전'; if(a>0&&b<=0) return '적전'; return '적지'; }
+function drawAnnualChart(){
+  const accent=getComputedStyle(document.querySelector('.dp')).getPropertyValue('--dp-accent').trim()||'#1428A0';
+  const s1=document.getElementById('fundAnnualChart');
+  if(s1){ s1.innerHTML=''; fundBars(s1,{W:680,H:150,pL:24,pR:24,pT:18,pB:26,cats:FUND.cats,vals:FUND.rev,col:'#8B93A0',u:fundUnit(FUND.rev),barF:0.4,maxBar:64,font:10}); addChartExpandButton(s1); }
+  const s2=document.getElementById('fundAnnualChart2'); if(!s2) return;
+  s2.innerHTML='';
+  const u=fundUnit([...FUND.oi,...FUND.nip]), niCol='#1D9E75';
+  const W=680,H=160,pL=24,pR=24,pT=22,pB=26, rv=[...FUND.oi,...FUND.nip];
+  const py2=fundBars(s2,{W,H,pL,pR,pT,pB,cats:FUND.cats,vals:FUND.oi,col:accent,u,barF:0.3,maxBar:56,font:9,pad:0.25,rangeVals:rv});
+  const gw=(W-pL-pR)/FUND.cats.length, pts=[];
+  FUND.nip.forEach((v,i)=>{ if(v!=null) pts.push([pL+i*gw+gw/2+gw*0.22,py2(v),v]); });
+  if(pts.length>1) s2.appendChild(svgEl('polyline',{points:pts.map(p=>p[0]+','+p[1]).join(' '),fill:'none',stroke:niCol,'stroke-width':2.5}));
+  pts.forEach(p=>{ s2.appendChild(svgEl('circle',{cx:p[0],cy:p[1],r:4,fill:niCol}));
+    const t=svgEl('text',{x:p[0]+6,y:p[1]-8,'text-anchor':'start','font-size':9,fill:niCol,'font-weight':600}); t.textContent=fundFmt(p[2],u); s2.appendChild(t); });
+  [[accent,'영업이익'],[niCol,'순이익']].forEach((l,i)=>{ const lx=pL+i*90;
+    s2.appendChild(svgEl('rect',{x:lx,y:2,width:9,height:9,fill:l[0],rx:2}));
+    const t=svgEl('text',{x:lx+12,y:10,'font-size':9,fill:'oklch(0.5 0.02 260)'}); t.textContent=l[1]; s2.appendChild(t); });
+  addChartExpandButton(s2);
+}
+function dpShowQtrMetric(id, el){
+  document.querySelectorAll('#dpQtrMetricNav button').forEach(b=>b.classList.toggle('active', b===el));
+  _qtrCurrentMetric=id;
+  drawQtrChart();
+}
+function drawQtrChart(){
+  const id=_qtrCurrentMetric, vals=FUND.q[id];
+  const accent=getComputedStyle(document.querySelector('.dp')).getPropertyValue('--dp-accent').trim()||'#1428A0';
+  const svg=document.getElementById('fundQtrChart'); if(!svg) return;
+  svg.innerHTML='';
+  const yoy=vals.map((v,i)=>i>=4?fundYoy(vals[i-4],v):'');
+  fundBars(svg,{W:680,H:190,pL:20,pR:20,pT:22,pB:36,cats:FUND.qLabels,vals,col:qtrMetricColor[id]||accent,u:fundUnit(vals),barF:0.5,maxBar:46,font:9.5,yoy});
+  const t=document.getElementById('fundQtrChartTitle'); if(t) t.textContent=qtrMetricLabel[id]+' — 분기 추이';
+  addChartExpandButton(svg);
+}
+
+function drawCfChart(){
+  const svg=document.getElementById('cfChart'); if(!svg) return; svg.innerHTML='';
+  const W=680,H=170,pL=24,pR=24,pT=22,pB=26, cats=FUND.cfCats, n=cats.length;
+  const all=[...FUND.ocf,...FUND.capex.map(v=>v==null?null:v),...FUND.fcf].filter(v=>v!=null);
+  const u=fundUnit(all), [lo,hi]=fundRange(all,0.2), cH=H-pT-pB, py=v=>pT+cH*(1-(v-lo)/(hi-lo));
+  fundAxis(svg,W,pL,pR,py,lo,hi);
+  const gw=(W-pL-pR)/n, bw=Math.min(gw*0.22,30), pts=[];
+  cats.forEach((c,i)=>{
+    const gx=pL+i*gw+gw/2;
+    [[FUND.ocf[i],'#8B93A0',-1],[FUND.capex[i],'#7C5CBF',1]].forEach(([v,col,s])=>{
+      if(v==null) return; const x=gx+s*bw*0.55-bw/2, y0=py(0), y1=py(v);
+      svg.appendChild(svgEl('rect',{x,y:Math.min(y0,y1),width:bw,height:Math.max(1,Math.abs(y1-y0)),fill:col,rx:2}));
+      const t=svgEl('text',{x:x+bw/2,y:Math.min(y0,y1)-4,'text-anchor':'middle','font-size':8.5,fill:col,'font-weight':700}); t.textContent=fundFmt(v,u); svg.appendChild(t);
+    });
+    if(FUND.fcf[i]!=null) pts.push([gx,py(FUND.fcf[i]),FUND.fcf[i]]);
+    const t2=svgEl('text',{x:gx,y:H-pB+13,'text-anchor':'middle','font-size':10,fill:'oklch(0.5 0.02 260)'}); t2.textContent=c; svg.appendChild(t2);
+  });
+  const col='#1D9E75';
+  if(pts.length>1) svg.appendChild(svgEl('polyline',{points:pts.map(p=>p[0]+','+p[1]).join(' '),fill:'none',stroke:col,'stroke-width':2.5}));
+  pts.forEach(p=>{ svg.appendChild(svgEl('circle',{cx:p[0],cy:p[1],r:4,fill:col})); });
+  [['#8B93A0','영업현금흐름'],['#7C5CBF','설비투자'],[col,'잉여현금흐름']].forEach((l,i)=>{ const lx=pL+i*100;
+    svg.appendChild(svgEl('rect',{x:lx,y:2,width:9,height:9,fill:l[0],rx:2}));
+    const t=svgEl('text',{x:lx+12,y:10,'font-size':9,fill:'oklch(0.5 0.02 260)'}); t.textContent=l[1]; svg.appendChild(t); });
+  addChartExpandButton(svg);
+}
+const data=[
+{d:'2025-11-24',o:267.2,h:300.0,l:266.005,c:299.36},{d:'2025-11-25',o:293.28,h:295.9226,l:280.63,c:291.27},{d:'2025-11-26',o:289.76,h:312.99,l:279.06,c:308.28},{d:'2025-11-28',o:307.74,h:325.46,l:306.02,c:325.16},{d:'2025-12-01',o:314.99,h:322.0,l:306.1601,c:317.93},{d:'2025-12-02',o:320.78,h:323.5,l:292.9001,c:302.81},
+{d:'2025-12-03',o:306.97,h:306.97,l:288.5,c:302.98},{d:'2025-12-04',o:309.53,h:330.3,l:306.0,c:327.85},{d:'2025-12-05',o:340.96,h:344.0,l:325.68,c:331.41},{d:'2025-12-08',o:343.6,h:345.72,l:328.554,c:342.56},{d:'2025-12-09',o:342.72,h:362.43,l:335.51,c:360.33},{d:'2025-12-10',o:353.82,h:376.53,l:353.66,c:366.0},
+{d:'2025-12-11',o:365.19,h:374.97,l:348.01,c:372.09},{d:'2025-12-12',o:362.56,h:365.88,l:319.29,c:324.35},{d:'2025-12-15',o:341.475,h:348.75,l:333.03,c:334.69},{d:'2025-12-16',o:326.01,h:331.44,l:309.07,c:316.15},{d:'2025-12-17',o:337.91,h:337.91,l:315.0,c:320.25},{d:'2025-12-18',o:336.4,h:343.65,l:326.05,c:337.13},
+{d:'2025-12-19',o:339.07,h:373.34,l:339.03,c:371.43},{d:'2025-12-22',o:382.65,h:391.2,l:375.15,c:389.88},{d:'2025-12-23',o:380.96,h:390.41,l:380.91,c:387.41},{d:'2025-12-24',o:387.75,h:401.6,l:385.2,c:395.92},{d:'2025-12-26',o:397.73,h:400.89,l:384.63,c:390.77},{d:'2025-12-29',o:377.51,h:387.105,l:364.02,c:372.61},
+{d:'2025-12-30',o:373.97,h:380.32,l:370.0,c:371.18},{d:'2025-12-31',o:372.99,h:379.5,l:367.1201,c:368.59},{d:'2026-01-02',o:379.38,h:392.0,l:375.0,c:386.11},{d:'2026-01-05',o:388.34,h:393.0,l:344.67,c:357.05},{d:'2026-01-06',o:355.675,h:399.7199,l:339.0205,c:397.42},{d:'2026-01-07',o:378.02,h:402.7949,l:365.47,c:392.88},
+{d:'2026-01-08',o:394.3,h:395.04,l:343.0,c:348.26},{d:'2026-01-09',o:334.302,h:362.72,l:333.01,c:351.42},{d:'2026-01-12',o:340.36,h:343.8,l:322.69,c:339.87},{d:'2026-01-13',o:336.935,h:364.505,l:333.34,c:361.33},{d:'2026-01-14',o:354.15,h:357.0,l:327.38,c:331.62},{d:'2026-01-15',o:334.865,h:354.5,l:329.0,c:343.27},
+{d:'2026-01-16',o:348.58,h:354.0,l:317.44,c:324.25},{d:'2026-01-20',o:323.825,h:357.66,l:320.31,c:356.83},{d:'2026-01-21',o:373.6,h:376.54,l:350.01,c:362.44},{d:'2026-01-22',o:375.865,h:391.46,l:350.0,c:354.49},{d:'2026-01-23',o:354.49,h:354.9675,l:334.0,c:339.19},{d:'2026-01-26',o:337.75,h:350.68,l:327.29,c:332.45},
+{d:'2026-01-27',o:341.87,h:373.9999,l:340.0,c:370.66},{d:'2026-01-28',o:375.915,h:394.88,l:373.57,c:385.0},{d:'2026-01-29',o:388.0,h:398.16,l:364.19,c:381.44},{d:'2026-01-30',o:406.25,h:448.0,l:384.33,c:391.84},{d:'2026-02-02',o:405.49,h:445.0,l:404.99,c:423.42},{d:'2026-02-03',o:451.74,h:464.0,l:424.52,c:435.1},
+{d:'2026-02-04',o:473.12,h:504.58,l:426.05,c:465.54},{d:'2026-02-05',o:436.22,h:507.55,l:425.01,c:504.42},{d:'2026-02-06',o:540.0,h:558.38,l:513.28,c:551.99},{d:'2026-02-09',o:556.72,h:599.5,l:555.35,c:577.15},{d:'2026-02-10',o:548.22,h:574.69,l:530.2901,c:561.13},{d:'2026-02-11',o:563.245,h:597.0,l:545.88,c:574.11},
+{d:'2026-02-12',o:593.35,h:603.83,l:568.2,c:583.46},{d:'2026-02-13',o:581.54,h:593.4,l:539.18,c:562.74},{d:'2026-02-17',o:538.0,h:616.52,l:528.01,c:600.42},{d:'2026-02-18',o:602.09,h:610.3,l:587.0,c:594.26},{d:'2026-02-19',o:592.565,h:636.68,l:578.3,c:635.64},{d:'2026-02-20',o:638.0,h:678.0,l:636.0,c:667.77},
+{d:'2026-02-23',o:664.05,h:688.07,l:652.21,c:674.73},{d:'2026-02-24',o:680.01,h:698.5,l:662.0,c:688.27},{d:'2026-02-25',o:713.71,h:765.0,l:712.7301,c:723.39},{d:'2026-02-26',o:717.285,h:728.2,l:662.0,c:677.0},{d:'2026-02-27',o:679.95,h:720.0999,l:672.01,c:700.91},{d:'2026-03-02',o:742.895,h:783.8,l:714.0,c:783.25},
+{d:'2026-03-03',o:727.05,h:732.0,l:681.1,c:694.43},{d:'2026-03-04',o:726.0,h:736.0,l:643.18,c:680.8},{d:'2026-03-05',o:644.715,h:681.75,l:614.13,c:650.82},{d:'2026-03-06',o:610.445,h:642.0,l:548.2397,c:558.44},{d:'2026-03-09',o:578.0,h:641.02,l:573.6604,c:640.69},{d:'2026-03-10',o:679.01,h:715.73,l:669.0,c:672.0},
+{d:'2026-03-11',o:651.07,h:675.58,l:637.0101,c:672.0},{d:'2026-03-12',o:643.545,h:664.995,l:616.04,c:616.09},{d:'2026-03-13',o:634.81,h:639.56,l:611.08,c:622.5},{d:'2026-03-16',o:656.0,h:672.9899,l:607.27,c:624.84},{d:'2026-03-17',o:597.0,h:669.9,l:573.73,c:649.56},{d:'2026-03-18',o:709.15,h:743.86,l:696.0,c:700.81},
+{d:'2026-03-19',o:678.985,h:775.0,l:670.0,c:772.13},{d:'2026-03-20',o:785.49,h:787.4499,l:680.66,c:706.35},{d:'2026-03-23',o:742.745,h:766.0,l:710.03,c:728.95},{d:'2026-03-24',o:728.85,h:803.58,l:728.85,c:801.99},{d:'2026-03-25',o:795.5,h:808.8,l:763.11,c:777.17},{d:'2026-03-26',o:744.85,h:753.66,l:687.5801,c:688.8},
+{d:'2026-03-27',o:706.41,h:732.83,l:692.3301,c:702.73},{d:'2026-03-30',o:725.8,h:735.0,l:642.37,c:654.79},{d:'2026-03-31',o:679.0,h:703.4304,l:649.5001,c:702.76},{d:'2026-04-01',o:734.875,h:784.8938,l:732.0,c:764.65},{d:'2026-04-02',o:708.585,h:827.56,l:707.835,c:826.88},{d:'2026-04-06',o:828.48,h:836.91,l:767.01,c:772.28},
+{d:'2026-04-07',o:778.82,h:816.92,l:770.0,c:815.75},{d:'2026-04-08',o:877.415,h:901.3,l:842.0,c:896.02},{d:'2026-04-09',o:912.0,h:960.0,l:871.7301,c:894.13},{d:'2026-04-10',o:908.085,h:931.75,l:863.0001,c:897.3},{d:'2026-04-13',o:889.0,h:905.9,l:841.05,c:871.18},{d:'2026-04-14',o:901.15,h:904.99,l:836.0,c:852.79},
+{d:'2026-04-15',o:856.885,h:859.4899,l:800.56,c:824.01},{d:'2026-04-16',o:825.012,h:903.0,l:820.16,c:891.22},{d:'2026-04-17',o:912.0,h:912.0,l:865.02,c:894.07},{d:'2026-04-20',o:889.5,h:906.2,l:861.97,c:895.11},{d:'2026-04-21',o:900.0,h:925.5,l:832.18,c:836.92},{d:'2026-04-22',o:849.85,h:874.17,l:818.0,c:873.6},
+{d:'2026-04-23',o:854.0,h:881.85,l:831.915,c:846.89},{d:'2026-04-24',o:837.02,h:896.11,l:829.13,c:881.64},{d:'2026-04-27',o:855.745,h:867.8548,l:811.45,c:859.68},{d:'2026-04-28',o:813.74,h:842.0,l:780.48,c:791.37},{d:'2026-04-29',o:821.11,h:887.9,l:814.1885,c:858.32},{d:'2026-04-30',o:895.17,h:921.37,l:856.0,c:902.32},
+{d:'2026-05-01',o:913.0,h:985.13,l:905.7,c:949.93},{d:'2026-05-04',o:986.88,h:1004.94,l:952.0,c:976.18},{d:'2026-05-05',o:975.825,h:1021.0,l:966.06,c:994.56},{d:'2026-05-06',o:996.0,h:1013.5,l:902.01,c:944.28},{d:'2026-05-07',o:915.975,h:918.02,l:854.62,c:892.58},{d:'2026-05-08',o:917.0,h:934.92,l:866.0,c:903.8},
+{d:'2026-05-11',o:949.715,h:1073.33,l:949.45,c:1053.09},{d:'2026-05-12',o:1018.23,h:1085.68,l:937.6401,c:992.37},{d:'2026-05-13',o:1051.585,h:1060.4789,l:998.2,c:1030.37},{d:'2026-05-14',o:1002.0,h:1024.85,l:983.02,c:1001.81},{d:'2026-05-15',o:941.6,h:987.85,l:923.0,c:970.7},{d:'2026-05-18',o:953.295,h:954.26,l:857.0,c:884.98},
+{d:'2026-05-19',o:873.17,h:910.0,l:845.0,c:890.09},{d:'2026-05-20',o:917.01,h:929.26,l:856.23,c:868.07},{d:'2026-05-21',o:869.8,h:977.27,l:859.0,c:964.5},{d:'2026-05-22',o:965.15,h:971.05,l:934.85,c:946.9},{d:'2026-05-26',o:963.01,h:963.01,l:903.0201,c:910.81},{d:'2026-05-27',o:901.55,h:915.0,l:858.0,c:902.31},
+{d:'2026-05-28',o:936.7,h:948.49,l:854.52,c:860.62},{d:'2026-05-29',o:860.68,h:869.0,l:822.5,c:854.96},{d:'2026-06-01',o:825.25,h:931.85,l:806.62,c:905.0},{d:'2026-06-02',o:935.13,h:1035.0,l:935.012,c:1029.15},{d:'2026-06-03',o:1029.075,h:1049.53,l:932.5,c:938.0},{d:'2026-06-04',o:900.1,h:955.4768,l:864.2001,c:945.08},
+{d:'2026-06-05',o:912.62,h:974.0,l:853.1,c:863.66},{d:'2026-06-08',o:899.79,h:914.0,l:841.93,c:895.4},{d:'2026-06-09',o:908.12,h:913.9999,l:776.01,c:821.76},{d:'2026-06-10',o:833.695,h:884.18,l:825.66,c:853.26},{d:'2026-06-11',o:863.0,h:890.8,l:840.52,c:889.59},{d:'2026-06-12',o:889.425,h:934.26,l:863.0,c:921.56},
+{d:'2026-06-15',o:965.98,h:998.5,l:923.95,c:957.24},{d:'2026-06-16',o:958.475,h:961.68,l:863.41,c:875.36},{d:'2026-06-17',o:879.08,h:891.545,l:853.78,c:869.98},{d:'2026-06-18',o:881.975,h:888.54,l:831.17,c:850.0},{d:'2026-06-22',o:852.52,h:906.18,l:829.0,c:893.93},{d:'2026-06-23',o:832.15,h:856.6,l:812.8,c:827.92},
+{d:'2026-06-24',o:825.0,h:866.43,l:803.24,c:842.53},{d:'2026-06-25',o:887.25,h:899.53,l:810.24,c:861.97},{d:'2026-06-26',o:822.55,h:824.855,l:774.3001,c:816.98},{d:'2026-06-29',o:806.01,h:852.78,l:754.0,c:851.4},{d:'2026-06-30',o:844.03,h:874.8599,l:838.11,c:858.06},{d:'2026-07-01',o:818.405,h:841.26,l:784.0,c:801.16},
+{d:'2026-07-02',o:777.575,h:803.9,l:710.01,c:728.32},{d:'2026-07-06',o:729.0,h:747.0,l:716.125,c:731.25},{d:'2026-07-07',o:699.42,h:732.57,l:680.43,c:698.91},{d:'2026-07-08',o:688.9,h:719.12,l:683.395,c:707.1},{d:'2026-07-09',o:755.155,h:804.9,l:751.9,c:785.77},{d:'2026-07-10',o:769.545,h:806.5631,l:761.62,c:802.01},
+{d:'2026-07-13',o:778.38,h:809.23,l:761.53,c:768.15},{d:'2026-07-14',o:816.26,h:839.88,l:796.0101,c:814.8},{d:'2026-07-15',o:813.95,h:821.9499,l:716.4,c:752.0},{d:'2026-07-16',o:731.39,h:738.0,l:693.0,c:706.23},{d:'2026-07-17',o:678.47,h:747.0,l:650.82,c:732.82},{d:'2026-07-20',o:764.13,h:801.8,l:763.0,c:765.55},
+{d:'2026-07-21',o:811.5,h:843.0,l:799.81,c:837.56},{d:'2026-07-22',o:810.22,h:859.88,l:809.0056,c:829.7},{d:'2026-07-23',o:841.0,h:897.0,l:824.0101,c:833.64},{d:'2026-07-24',o:810.5,h:831.2099,l:755.03,c:762.99},{d:'2026-07-27',o:767.85,h:770.3,l:697.88,c:711.96},{d:'2026-07-28',o:677.55,h:678.99,l:602.28,c:651.93},
+{d:'2026-07-29',o:655.21,h:655.21,l:594.84,c:602.35},{d:'2026-07-30',o:661.91,h:698.28,l:650.0,c:693.24},{d:'2026-07-31',o:748.0,h:772.6044,l:691.1,c:713.94},{d:'2026-08-03',o:685.64,h:785.3399,l:671.0,c:779.89},{d:'2026-08-04',o:852.355,h:868.3199,l:813.26,c:849.47},{d:'2026-08-05',o:824.79,h:883.65,l:824.0,c:826.26},
+{d:'2026-08-06',o:808.53,h:881.79,l:793.0001,c:838.06},{d:'2026-08-07',o:870.0,h:928.48,l:861.9,c:890.17},{d:'2026-08-10',o:931.05,h:937.0,l:810.885,c:813.51},{d:'2026-08-11',o:815.67,h:823.7,l:787.01,c:820.59},{d:'2026-08-12',o:899.0,h:966.5999,l:836.31,c:932.47},{d:'2026-08-13',o:927.585,h:946.92,l:875.59,c:880.41},
+{d:'2026-08-14',o:892.685,h:957.895,l:885.2701,c:926.14},{d:'2026-08-17',o:948.41,h:999.675,l:927.0,c:968.9},{d:'2026-08-18',o:909.28,h:943.7599,l:863.1101,c:873.31},{d:'2026-08-19',o:892.2,h:893.8466,l:821.0301,c:827.6},{d:'2026-08-20',o:830.0,h:881.88,l:815.03,c:879.28},{d:'2026-08-21',o:898.62,h:922.99,l:855.0101,c:866.71},
+{d:'2026-08-24',o:823.6,h:844.0,l:784.47,c:830.17},{d:'2026-08-25',o:858.1,h:887.36,l:841.1,c:885.565},{d:'2026-08-26',o:880.0,h:947.5299,l:876.09,c:939.03},{d:'2026-08-27',o:958.73,h:970.32,l:918.0101,c:956.14},{d:'2026-08-28',o:941.71,h:942.91,l:893.65,c:895.0},{d:'2026-08-31',o:894.58,h:918.84,l:886.835,c:914.76},
+{d:'2026-09-01',o:901.04,h:909.14,l:854.126,c:868.95},{d:'2026-09-02',o:867.714,h:887.4599,l:848.43,c:870.58},{d:'2026-09-03',o:874.0,h:874.0,l:818.89,c:847.37},{d:'2026-09-04',o:861.385,h:885.83,l:841.04,c:881.255},{d:'2026-09-08',o:897.56,h:1000.15,l:884.7,c:978.535},{d:'2026-09-09',o:980.055,h:1026.76,l:978.11,c:988.98},
+{d:'2026-09-10',o:959.44,h:994.5,l:933.82,c:935.7},{d:'2026-09-11',o:945.595,h:973.5,l:914.65,c:927.03},{d:'2026-09-14',o:860.875,h:878.99,l:833.7,c:835.03},{d:'2026-09-15',o:842.705,h:855.9999,l:832.11,c:838.96},{d:'2026-09-16',o:856.0,h:937.88,l:855.09,c:919.4},{d:'2026-09-17',o:934.88,h:945.0,l:886.1,c:893.61},
+{d:'2026-09-18',o:915.66,h:951.6,l:896.0,c:930.91},{d:'2026-09-21',o:959.27,h:983.4499,l:946.0,c:954.49},{d:'2026-09-22',o:937.17,h:1002.0,l:934.38,c:945.67},{d:'2026-09-23',o:946.56,h:960.0,l:924.55,c:937.0},{d:'2026-09-24',o:923.83,h:954.4499,l:912.0,c:929.04},{d:'2026-09-25',o:936.035,h:962.8797,l:913.29,c:941.65},
+{d:'2026-09-28',o:947.8,h:950.97,l:881.23,c:921.32},{d:'2026-09-29',o:945.0,h:998.88,l:934.505,c:973.49},{d:'2026-09-30',o:985.535,h:1009.45,l:940.27,c:971.26},{d:'2026-10-01',o:980.0,h:1078.04,l:966.0001,c:1045.78},{d:'2026-10-02',o:1053.26,h:1091.61,l:1037.2444,c:1085.42},{d:'2026-10-05',o:1091.67,h:1124.4,l:1072.0446,c:1091.67},
+{d:'2026-10-06',o:1133.4,h:1137.205,l:1084.0406,c:1133.4},{d:'2026-10-07',o:1102.62,h:1119.15,l:1082.44,c:1111.07},{d:'2026-10-08',o:1048.6,h:1099.6,l:1027.0003,c:1048.6},{d:'2026-10-09',o:1103.355,h:1143.0,l:1077.375,c:1103.355},{d:'2026-10-12',o:1101.775,h:1101.775,l:980.0001,c:995.41},{d:'2026-10-13',o:971.785,h:993.0,l:952.01,c:987.99},
+{d:'2026-10-14',o:955.525,h:973.7,l:893.875,c:896.33},{d:'2026-10-15',o:845.0,h:874.73,l:800.0,c:869.54},{d:'2026-10-16',o:853.485,h:867.41,l:822.0,c:824.13},{d:'2026-10-19',o:872.5,h:874.41,l:833.5,c:834.51},{d:'2026-10-20',o:816.58,h:837.78,l:785.0,c:822.51},{d:'2026-10-21',o:863.14,h:878.9,l:826.01,c:850.7},
+{d:'2026-10-22',o:804.06,h:811.0,l:746.2287,c:752.54},{d:'2026-10-23',o:760.0,h:788.8952,l:736.0101,c:756.17},{d:'2026-10-26',o:766.32,h:840.47,l:756.0,c:818.1},{d:'2026-10-27',o:846.375,h:892.99,l:820.3,c:866.18},{d:'2026-10-28',o:877.225,h:921.0,l:872.4,c:913.95},{d:'2026-10-29',o:947.88,h:978.3999,l:899.38,c:919.53},
+{d:'2026-10-30',o:861.28,h:887.6,l:805.29,c:840.7},{d:'2026-11-02',o:802.55,h:802.55,l:679.0,c:684.4},{d:'2026-11-03',o:681.01,h:719.975,l:667.26,c:680.16},{d:'2026-11-04',o:640.94,h:651.08,l:598.7,c:626.75},{d:'2026-11-05',o:594.195,h:596.82,l:506.6894,c:509.7},{d:'2026-11-06',o:550.7,h:559.0022,l:518.01,c:538.59},
+{d:'2026-11-09',o:547.925,h:616.66,l:545.01,c:596.16},{d:'2026-11-10',o:575.06,h:612.6233,l:570.4093,c:585.57},{d:'2026-11-11',o:641.5,h:678.67,l:633.59,c:648.06},{d:'2026-11-12',o:592.52,h:644.1599,l:591.17,c:624.65},{d:'2026-11-13',o:613.0,h:623.9999,l:569.0,c:596.62},{d:'2026-11-16',o:553.69,h:562.25,l:539.1,c:546.0},
+{d:'2026-11-17',o:566.6,h:575.46,l:534.6896,c:559.97},{d:'2026-11-18',o:579.17,h:580.0,l:537.1,c:551.07},{d:'2026-11-19',o:574.685,h:587.69,l:531.01,c:535.15},{d:'2026-11-20',o:515.91,h:515.91,l:456.09,c:460.54},{d:'2026-11-23',o:563.31,h:574.66,l:533.0862,c:544.38},{d:'2026-11-24',o:527.38,h:527.95,l:479.73,c:487.12},
+{d:'2026-11-25',o:451.24,h:479.98,l:430.2425,c:476.58},{d:'2026-11-27',o:515.8,h:516.25,l:486.01,c:514.63},{d:'2026-11-30',o:534.0,h:555.55,l:530.18,c:550.74},{d:'2026-12-01',o:570.21,h:589.98,l:555.27,c:580.35},{d:'2026-12-02',o:549.97,h:595.0,l:548.0,c:587.32},{d:'2026-12-03',o:597.295,h:635.16,l:593.5,c:612.64},
+{d:'2026-12-04',o:573.0,h:591.6925,l:559.26,c:577.87}
+];
+window.addEventListener('DOMContentLoaded', () => { const h = location.hash.slice(1); dpNavClick(null, SECTION_IDS.includes(h) ? h : 'tech'); if (h === 'quarter') { dpNavClick(null, 'fund'); dpSetFundTab('quarter'); } });
+</script>
