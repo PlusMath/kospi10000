@@ -99,6 +99,18 @@ TESTS = ['tests/integrated_score', 'technical_score/tests', 'tests/us']
 log_lines = []
 
 
+def find_git(argv, which=None):
+    """작업 스케줄러는 사용자 셸과 PATH가 달라 git을 못 찾을 수 있다. --git 경로를 우선 쓴다."""
+    import shutil
+    if '--git' in argv:
+        return argv[argv.index('--git') + 1]
+    return (which or shutil.which)('git') or 'git'
+
+
+GIT = find_git(sys.argv)
+ENV['PATH'] = os.path.dirname(GIT) + os.pathsep + ENV.get('PATH', '') if os.path.dirname(GIT) else ENV.get('PATH', '')
+
+
 def log(msg):
     line = f"[{dt.datetime.now().strftime('%H:%M:%S')}] {msg}"
     print(line, flush=True)
@@ -116,7 +128,7 @@ def run(cmd, cwd=AUTO, check=True, timeout=3600):
 
 
 def git(*args, check=True):
-    return run(['git', *args], check=check, timeout=600)
+    return run([GIT, *args], check=check, timeout=600)
 
 
 def published(path):
@@ -131,10 +143,10 @@ def local(path):
 
 def prepare_worktree():
     BASE.mkdir(parents=True, exist_ok=True)
-    run(['git', 'fetch', '-q', 'origin'], cwd=REPO, timeout=600)
+    run([GIT, 'fetch', '-q', 'origin'], cwd=REPO, timeout=600)
     if not (AUTO / '.git').exists():
-        run(['git', 'worktree', 'prune'], cwd=REPO)
-        run(['git', 'worktree', 'add', '--detach', str(AUTO), 'origin/main'], cwd=REPO)
+        run([GIT, 'worktree', 'prune'], cwd=REPO)
+        run([GIT, 'worktree', 'add', '--detach', str(AUTO), 'origin/main'], cwd=REPO)
     git('fetch', '-q', 'origin')
     git('reset', '-q', '--hard', 'origin/main')   # 자동화 전용 worktree만 초기화한다(원격 기록은 그대로)
     git('clean', '-q', '-fd')

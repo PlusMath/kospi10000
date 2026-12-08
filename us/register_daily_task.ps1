@@ -24,8 +24,10 @@ if (-not (Test-Path (Join-Path $auto ".git"))) {
 git -C $auto reset -q --hard origin/main
 $script = Join-Path $auto "us\daily_update.py"
 if (-not (Test-Path $script)) { throw "Script not found on origin/main: $script" }
+# Task Scheduler does not get the interactive shell's PATH, so pass the git that works here explicitly.
+$git = (Get-Command git -ErrorAction Stop).Source
 
-$action = New-ScheduledTaskAction -Execute $python -Argument "`"$script`"" -WorkingDirectory $auto
+$action = New-ScheduledTaskAction -Execute $python -Argument "`"$script`" --git `"$git`"" -WorkingDirectory $auto
 $trigger = New-ScheduledTaskTrigger -Daily -At $At
 # StartWhenAvailable: if the PC was off/asleep at the scheduled time, run as soon as it is back.
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 2) `

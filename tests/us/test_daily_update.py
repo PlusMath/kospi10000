@@ -26,6 +26,13 @@ def details(as_of='2026-12-08', status=None, per=None):
             'metrics': {t: {'per': p, 'date': as_of} for t, p in per.items()}}
 
 
+def test_find_git_prefers_explicit_path_then_path_lookup():
+    m = module()
+    assert m.find_git(['x.py', '--git', r'C:\tools\git.exe']) == r'C:\tools\git.exe'
+    assert m.find_git(['x.py'], which=lambda _: r'C:\Git\cmd\git.exe') == r'C:\Git\cmd\git.exe'
+    assert m.find_git(['x.py'], which=lambda _: None) == 'git'
+
+
 def test_compare_runs_matches_identical_results():
     m = module()
     assert m.compare_runs(snap(), snap(), details(), details()) == []
