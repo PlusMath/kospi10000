@@ -153,6 +153,7 @@ def metrics(t):
         debt_ratio=(bs['liab'] / eq * 100) if bs.get('liab') and eq and eq > 0 else None,
         net_cash=(bs.get('cash', 0) + bs.get('sti', 0) - bs.get('debt_sum', 0)) if bs else None,
         hi52=q['hi52'], lo52=q['lo52'], tgt=q['tgt'], rec=q['rec'],
+        last_div=abs(f['annual'][max(f['annual'])].get('div') or 0) if f['annual'] else None,
     )
     return m, f, q
 
@@ -654,10 +655,26 @@ window.addEventListener('DOMContentLoaded', () => {{ const h = location.hash.sli
     return head2 + body + script
 
 
-def index_page(all_m):
+def index_page(all_m, qd=None):
+    qs = (qd or {}).get('stocks', {})
     head, _, _ = template_parts()
     head = head.replace('<meta name="viewport"', '<title>미국 AI·데이터센터 종목</title>\n<meta name="viewport"', 1)
+    def qcell(t):
+        e = qs.get(t)
+        if not e:
+            return '—'
+        if not e.get('published'):
+            return '<span style="color:var(--dp-text4);font-size:11.5px;">평가 보류</span>'
+        return f'<b>{e["score"]:.1f}</b> <span style="color:var(--dp-text4);font-size:11px;">{e["rank"]}위</span>'
     secs = []
+    pub = sorted((x for x in qs.items() if x[1].get('published')), key=lambda x: x[1]['rank'])
+    if pub:
+        n = (qd or {}).get('normalization', {}).get('universe_count')
+        li = ''.join(f'<div class="dp-row2"><span class="l">{e["rank"]}. <a href="{t}.html"><b>{esc(e["name"])}</b></a> '
+                     f'<span style="color:var(--dp-text4);font-size:11px;">{t} · {esc(e["group"])}</span></span>'
+                     f'<span class="v">{e["score"]:.1f} · {esc(e["grade"])}</span></div>' for t, e in pub[:10])
+        secs.append(f'<div class="dp-summary" style="margin-top:14px;"><div class="dp-summary-l">통합 매력도 상위 10 (비교 가능 {n}개 종목)</div>{li}'
+                    f'<div class="dp-logic-chart-note" style="margin-top:8px;">{esc((qd or {}).get("help", ""))}</div></div>')
     for g, ts in GROUPS.items():
         rows = []
         for t in ts:
@@ -673,14 +690,15 @@ def index_page(all_m):
                         f'<td class="dp-cons-td" style="text-align:right;">{usd(m["mcap"])}</td>'
                         f'<td class="dp-cons-td" style="text-align:right;">{f"{m[chr(112)+chr(101)+chr(114)]:.1f}" if m["per"] else "—"}</td>'
                         f'<td class="dp-cons-td" style="text-align:right;">{pct(m["opm"], False)}</td>'
-                        f'<td class="dp-cons-td" style="text-align:right;">{pct(m["growth"])}</td></tr>')
+                        f'<td class="dp-cons-td" style="text-align:right;">{pct(m["growth"])}</td>'
+                        f'<td class="dp-cons-td" style="text-align:right;">{qcell(t)}</td></tr>')
         if rows:
-            secs.append(f'<div class="dp-secl" style="margin-top:18px;">{esc(g)}</div>\n<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed;min-width:560px;">'
-                        '<colgroup><col style="width:33%"><col style="width:12%"><col style="width:10%"><col style="width:15%"><col style="width:8%"><col style="width:11%"><col style="width:11%"></colgroup>'
+            secs.append(f'<div class="dp-secl" style="margin-top:18px;">{esc(g)}</div>\n<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed;min-width:640px;">'
+                        '<colgroup><col style="width:28%"><col style="width:11%"><col style="width:9%"><col style="width:14%"><col style="width:7%"><col style="width:10%"><col style="width:10%"><col style="width:11%"></colgroup>'
                         '<thead><tr><th class="dp-cons-td" style="text-align:left;">종목</th><th class="dp-cons-td" style="text-align:right;">주가</th>'
                         '<th class="dp-cons-td" style="text-align:right;">등락</th><th class="dp-cons-td" style="text-align:right;">시가총액</th>'
                         '<th class="dp-cons-td" style="text-align:right;">PER</th><th class="dp-cons-td" style="text-align:right;">영업이익률</th>'
-                        '<th class="dp-cons-td" style="text-align:right;">매출성장률</th></tr></thead><tbody>' + ''.join(rows) + '</tbody></table></div>')
+                        '<th class="dp-cons-td" style="text-align:right;">매출성장률</th><th class="dp-cons-td" style="text-align:right;">통합 매력도</th></tr></thead><tbody>' + ''.join(rows) + '</tbody></table></div>')
     d = max((m['date'] for m in all_m.values()), default='')
     return head + f'''<div class="dp">
 <a class="dp-back" href="../index.html">← 홈으로</a>
@@ -725,7 +743,19 @@ def main():
         open(os.path.join(HERE, f'{t}.html'), 'w', encoding='utf-8', newline='\r\n').write(out)
         print('wrote', t)
     json.dump(saved, open(mp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1, default=str)
-    open(os.path.join(HERE, 'index.html'), 'w', encoding='utf-8', newline='\r\n').write(index_page(saved))
+    qp = os.path.join(HERE, 'data', 'qri.json')
+    if not [a for a in sys.argv[1:] if not a.startswith('-')]:  # 전체 실행일 때만 통합 매력도 재계산(모집단 전체 필요)
+        import qri
+        res = qri.build({t: b[0] for t, b in built.items()}, built)
+        json.dump(res, open(qp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        pub = sorted((s for s in res['stocks'].items() if s[1]['published']), key=lambda s: s[1]['rank'])
+        print(f"QRI 모집단 {res['normalization']['universe_count']}, 게시 {len(pub)}, 보류 {len(res['stocks']) - len(pub)}: "
+              + ', '.join(f"{k} {v['score']}" for k, v in pub))
+        for k, v in res['stocks'].items():
+            if not v['published']:
+                print(f"  보류 {k}: {' / '.join(v['reasons'][:2])}")
+    qd = json.load(open(qp, encoding='utf-8')) if os.path.exists(qp) else {}
+    open(os.path.join(HERE, 'index.html'), 'w', encoding='utf-8', newline='\r\n').write(index_page(saved, qd))
 
 
 if __name__ == '__main__':

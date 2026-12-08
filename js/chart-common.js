@@ -771,9 +771,12 @@ function initIndexDetailPage(cfg) {
 // 카드가 그려지면 <html>에 qri-on 클래스 → 예전 '기본적 매력도' 카드(.dp-vscore)는 대표 점수로 겹치지 않게 숨김(report.css).
 // 기술적 매력도와 무관하며 기술 카드는 '1. 기술적 분석' 섹션에 그대로 둔다.
 (function () {
+  // KOSPI 종목(stocks/NNN_코드.html)은 data/integrated_score.json, 미국 종목(us/티커.html)은 us/data/qri.json(2026-12-08)
   const m = location.pathname.match(/\/\d{3}_([0-9A-Z]{6})\.html$/);
-  if (!m) return;
-  const code = m[1];
+  const mu = location.pathname.match(/\/us\/([A-Z][A-Z.]{0,6})\.html$/);
+  if (!m && !mu) return;
+  const code = m ? m[1] : mu[1];
+  const SRC = m ? '../data/integrated_score.json' : 'data/qri.json';
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const f1 = (v) => (v == null ? '—' : Number(v).toFixed(1));
   const pct = (v) => (v == null ? '—' : `${v < 0 ? '−' : ''}${Math.abs(v * 100).toFixed(1)}%`);
@@ -844,7 +847,7 @@ function initIndexDetailPage(cfg) {
     box.innerHTML = '<div class="dp-qri-h">통합 매력도 <small>기업체력·상대가치·내재가치 · 기술적 분석 제외</small></div><div class="dp-qri-body"><p class="qri-empty">불러오는 중...</p></div>';
     anchor.insertAdjacentElement('afterend', box);
     const holder = box.querySelector('.dp-qri-body');
-    fetch(`../data/integrated_score.json?v=${Date.now()}`, { cache: 'no-store' })
+    fetch(`${SRC}?v=${Date.now()}`, { cache: 'no-store' })
       .then(res => { if (!res.ok) throw new Error('no data'); return res.json(); })
       .then(data => render(data, holder))
       .catch(() => { holder.innerHTML = '<p class="qri-empty">통합 매력도 데이터를 불러오지 못했습니다(점수가 낮다는 뜻이 아닙니다).</p>'; });
