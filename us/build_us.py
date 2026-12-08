@@ -535,7 +535,7 @@ def page(t, m, f, q, peers):
     chg_v = q['chg'] or 0
     body = f'''<div class="dp">
 
-<a class="dp-back" href="index.html">← 미국 AI·데이터센터 종목</a>
+<a class="dp-back" href="index.html">← 미국 시총 Top 100</a>
 
 <header class="dp-head">
 <div class="dp-title-row">
@@ -881,7 +881,12 @@ def main():
             if not v['published']:
                 print(f"  보류 {k}: {' / '.join(v['reasons'][:2])}")
     qd = json.load(open(qp, encoding='utf-8')) if os.path.exists(qp) else {}
-    open(os.path.join(HERE, 'index.html'), 'w', encoding='utf-8', newline='\r\n').write(index_page(saved, qd))
+    if os.path.exists(os.path.join(HERE, 'data', 'top100.json')):
+        # 미국 홈은 시총 Top 100 스냅샷(top100.py)으로 렌더링한다. 단일 종목 실행도 목록을 줄이지 않는다.
+        import top100
+        top100.write_index(HERE)
+    else:
+        open(os.path.join(HERE, 'index.html'), 'w', encoding='utf-8', newline='\r\n').write(index_page(saved, qd))
 
 
 if __name__ == '__main__':
