@@ -103,6 +103,23 @@ def test_write_index_renders_snapshot_with_existing_ai_extras(tmp_path):
     assert data['extras'][1]['market_cap_usd'] is None
 
 
+def test_apply_sectors_prefers_yahoo_sector_and_keeps_fallback(tmp_path):
+    m = module()
+    payload = snapshot_payload()
+    payload['stocks'][0]['sector'] = '경기소비재'
+    payload['stocks'][1]['sector'] = '미분류'
+    m.apply_sectors(payload, {'S0': {'sector': 'Financial Services', 'industry': 'Credit Services'},
+                              'S1': {'sector': None, 'industry': None},
+                              'S2': {'sector': 'Brand New Sector', 'industry': 'X'}})
+    assert payload['stocks'][0]['sector'] == '금융'
+    assert payload['stocks'][0]['industry'] == 'Credit Services'
+    assert payload['stocks'][1]['sector'] == '미분류'
+    assert 'industry' not in payload['stocks'][1]
+    assert payload['stocks'][2]['sector'] == 'Brand New Sector'
+    assert 'Yahoo' in payload['source']['sector']
+    m.validate_snapshot(payload)
+
+
 def test_write_index_links_detail_pages_that_exist_now(tmp_path):
     import json
     m = module()

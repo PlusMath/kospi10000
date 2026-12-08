@@ -85,6 +85,39 @@ SECTORS_KO = {
     'Real Estate': '부동산', 'Consumer Discretionary': '경기소비재', 'Consumer Staples': '필수소비재',
     'Industrials': '산업재', 'Energy': '에너지', 'Utilities': '유틸리티', 'Basic Materials': '소재',
 }
+# Yahoo(Morningstar) 업종. Nasdaq 업종은 비자·마스터카드를 경기소비재, 필립모리스를 헬스케어로 두는 등 부정확해 우선 쓴다.
+YAHOO_SECTORS_KO = {
+    'Technology': '기술', 'Financial Services': '금융', 'Healthcare': '헬스케어',
+    'Communication Services': '커뮤니케이션', 'Consumer Cyclical': '경기소비재', 'Consumer Defensive': '필수소비재',
+    'Industrials': '산업재', 'Energy': '에너지', 'Basic Materials': '소재', 'Real Estate': '부동산', 'Utilities': '유틸리티',
+}
+
+
+def apply_sectors(snapshot, sectors):
+    """Yahoo 업종이 있는 종목은 그 업종으로 바꾸고, 없으면 Nasdaq 업종을 그대로 둔다."""
+    for stock in snapshot['stocks']:
+        info = sectors.get(stock['ticker']) or {}
+        if info.get('sector'):
+            stock['sector'] = YAHOO_SECTORS_KO.get(info['sector'], info['sector'])
+        if info.get('industry'):
+            stock['industry'] = info['industry']
+    snapshot['source']['sector'] = 'Yahoo Finance 업종(없으면 Nasdaq 업종)'
+    return snapshot
+
+
+def fetch_yahoo_sectors(tickers):
+    import concurrent.futures
+    import yfinance as yf
+
+    def one(ticker):
+        try:
+            info = yf.Ticker(yahoo_symbol(ticker.replace('.', '/'))).get_info()
+            return ticker, {'sector': info.get('sector'), 'industry': info.get('industry')}
+        except Exception:  # noqa: BLE001 — 실패한 종목은 Nasdaq 업종 유지
+            return ticker, {}
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+        return dict(pool.map(one, tickers))
 
 
 def build_snapshot(nasdaq_rows, yahoo_quotes, generated_at, detail_pages=(), names_ko=None):
@@ -225,9 +258,18 @@ def write_index(here):
 
 def main():
     import json
+    import sys
     from datetime import datetime, timezone
     from pathlib import Path
     here = Path(__file__).resolve().parent
+    if '--sectors' in sys.argv[1:]:  # 시세는 그대로 두고 업종만 다시 받기
+        path = here / 'data' / 'top100.json'
+        snapshot = json.loads(path.read_text(encoding='utf-8'))
+        apply_sectors(snapshot, fetch_yahoo_sectors([s['ticker'] for s in snapshot['stocks']]))
+        write_snapshot(path, snapshot)
+        write_index(here)
+        print(f"updated sectors for {len(snapshot['stocks'])} companies (as of {snapshot['as_of_date']})")
+        return
     metrics_path = here / 'data' / 'metrics.json'
     metrics = json.loads(metrics_path.read_text(encoding='utf-8')) if metrics_path.exists() else {}
     names_ko = {ticker: data.get('short') or data.get('name') for ticker, data in metrics.items()}
@@ -237,6 +279,7 @@ def main():
     draft = build_snapshot(nasdaq_rows, yahoo_quotes, generated_at, pages, names_ko)
     names_ko.update(fetch_naver_names([s['ticker'] for s in draft['stocks'] if s['ticker'] not in names_ko]))
     snapshot = build_snapshot(nasdaq_rows, yahoo_quotes, generated_at, pages, names_ko)
+    apply_sectors(snapshot, fetch_yahoo_sectors([s['ticker'] for s in snapshot['stocks']]))
     write_snapshot(here / 'data' / 'top100.json', snapshot)
     write_index(here)
     print(f"wrote {len(snapshot['stocks'])} companies as of {snapshot['as_of_date']} and index.html")

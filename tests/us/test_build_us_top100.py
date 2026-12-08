@@ -14,23 +14,43 @@ def build_us():
     return m
 
 
-def stock(ticker, sector='기술', country='United States', page=None):
-    return {'ticker': ticker, 'sector': sector, 'country': country, 'detail_page': page,
-            'market_cap_usd': 1000.0, 'price_usd': 10.0}
+def stock(ticker, sector='기술', country='United States', page=None, industry=None):
+    s = {'ticker': ticker, 'sector': sector, 'country': country, 'detail_page': page,
+         'market_cap_usd': 1000.0, 'price_usd': 10.0}
+    if industry:
+        s['industry'] = industry
+    return s
 
 
 def test_top100_plan_targets_us_companies_without_pages_and_defers_foreign_adrs():
     b = build_us()
-    plan = b.top100_plan([stock('NVDA', page='NVDA.html'), stock('JPM', '금융'),
-                          stock('BRK.B', '미분류'), stock('TSM', country='Taiwan')])
+    plan = b.top100_plan([stock('NVDA', page='NVDA.html'), stock('JPM', '금융', industry='Banks - Diversified'),
+                          stock('BRK.B', '미분류'), stock('TSM', country='Taiwan'),
+                          stock('WMT', '필수소비재', page='WMT.html')])
     by = {p['ticker']: p for p in plan}
     assert by['NVDA']['build_page'] is False
-    assert by['JPM'] == {'ticker': 'JPM', 'sec': 'JPM', 'group': '금융', 'build_page': True, 'skip': None,
-                         'company_cap': 1000.0}
+    assert by['JPM'] == {'ticker': 'JPM', 'sec': 'JPM', 'group': '금융', 'industry': 'Banks - Diversified',
+                         'build_page': True, 'skip': None, 'company_cap': 1000.0}
     assert by['BRK.B']['sec'] == 'BRK-B'
     assert by['BRK.B']['group'] == '금융'
     assert by['TSM']['build_page'] is False
     assert 'ADR' in by['TSM']['skip']
+    # 이전 실행에서 만든 Top 100 페이지는 다음 갱신 때 다시 만든다(기존 AI 테마 페이지만 보존)
+    assert by['WMT']['build_page'] is True
+
+
+def test_peer_set_prefers_same_industry_when_three_or_more():
+    b = build_us()
+    ms = [{'ticker': t, 'mcap': c, 'industry': i} for t, c, i in [
+        ('JPM', 900.0, 'Banks'), ('V', 800.0, 'Credit'), ('MA', 600.0, 'Credit'), ('BAC', 500.0, 'Banks'),
+        ('AXP', 300.0, 'Credit'), ('WFC', 250.0, 'Banks'), ('BLK', 200.0, 'Asset')]]
+    peers, label = b.peer_set(ms, 'V', 'Credit')
+    assert [p['ticker'] for p in peers] == ['V', 'MA', 'AXP']
+    assert label == 'Credit'
+    peers, label = b.peer_set(ms, 'BLK', 'Asset')
+    assert len(peers) == 7 and label is None
+    peers, label = b.peer_set(ms, 'BLK', None)
+    assert label is None
 
 
 def test_reconcile_shares_uses_company_cap_when_sec_share_count_disagrees():

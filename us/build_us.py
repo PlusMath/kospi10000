@@ -36,16 +36,24 @@ EXCH = {'NSQ': '나스닥', 'NYS': '뉴욕증권거래소', 'AMX': 'NYSE America
 NAVER_CODE = {'BRK-B': 'BRKb'}          # 네이버 해외주식 코드가 티커와 다른 종목
 CLASS_B_PER_A = {'BRK.B': 1500}          # SEC EPS가 A주 기준인 종목: A주 1주 = B주 1,500주
 SECTOR_GROUP = {'미분류': '금융'}         # Top 100 업종이 비어 있는 종목(버크셔)의 비교 그룹
+# 같은 세부 업종이 3곳 이상이면 그 안에서 비교한다(비자를 은행과 비교하지 않도록). 화면 표시용 한글 이름.
+INDUSTRY_KO = {
+    'Semiconductors': '반도체', 'Drug Manufacturers - General': '대형 제약', 'Software - Infrastructure': '인프라 소프트웨어',
+    'Banks - Diversified': '대형 은행', 'Credit Services': '결제·카드', 'Capital Markets': '증권·자본시장',
+    'Semiconductor Equipment & Materials': '반도체 장비', 'Telecom Services': '통신 서비스',
+}
 
 
 def top100_plan(stocks):
-    """시총 Top 100 각 종목의 상세페이지 생성 계획. 해외 기업(ADR)은 외화 재무·ADR 비율 처리 전까지 보류한다."""
+    """시총 Top 100 각 종목의 상세페이지 생성 계획. 해외 기업(ADR)은 외화 재무·ADR 비율 처리 전까지 보류한다.
+    기존 AI·데이터센터 페이지(GROUP_OF)는 원래 생성기가 관리하므로 다시 쓰지 않고 비교 대상으로만 쓴다."""
     plan = []
     for s in stocks:
         t = s['ticker']
         foreign = s.get('country') != 'United States'
         plan.append({'ticker': t, 'sec': t.replace('.', '-'), 'group': SECTOR_GROUP.get(s['sector'], s['sector']),
-                     'build_page': not s.get('detail_page') and not foreign,
+                     'industry': s.get('industry'),
+                     'build_page': t not in GROUP_OF and not foreign,
                      'skip': '해외 기업(ADR) — 외화 재무제표·ADR 환산 비율 검증 전이라 상세 보고서 보류' if foreign else None,
                      'company_cap': s.get('market_cap_usd')})
     return plan
@@ -101,6 +109,15 @@ def peer_window(group, ticker, size=9):
     i = next(n for n, p in enumerate(ordered) if p['ticker'] == ticker)
     start = max(0, min(i - size // 2, len(ordered) - size))
     return ordered[start:start + size]
+
+
+def peer_set(candidates, ticker, industry, min_size=3):
+    """같은 세부 업종(industry)이 자신 포함 min_size곳 이상이면 그 안에서, 아니면 업종(sector) 전체에서 비교한다.
+    반환: (비교 대상, 세부 업종 이름 또는 None)."""
+    same = [c for c in candidates if industry and c.get('industry') == industry]
+    if len(same) >= min_size:
+        return peer_window(same, ticker), industry
+    return peer_window(candidates, ticker), None
 
 
 def get(url):
@@ -472,6 +489,7 @@ def page(t, m, f, q, peers):
         ivb, ivjs = '', ''
     name = q['name']
     group = m['group']
+    plabel = m.get('peer_label') or group  # 비교 대상 이름(세부 업종으로 좁힌 경우 그 이름)
     px = q['px']
     an = sorted(f['annual'])[-5:]
     qs = sorted(f['quarter'])[-8:]
@@ -583,9 +601,9 @@ def page(t, m, f, q, peers):
     xf = lambda v: f'{v:.1f}x'
     pf = lambda v: f'{v:.1f}%'
     peer_html = '\n'.join([
-        peer_block('per', f'{group} PER 비교', pr('per'), xf), peer_block('pbr', f'{group} PBR 비교', pr('pbr'), xf),
-        peer_block('roe', f'{group} ROE 비교', pr('roe'), pf), peer_block('opm', f'{group} 영업이익률 비교', pr('opm'), pf),
-        peer_block('growth', f'{group} 매출성장률 비교', pr('growth'), pf), peer_block('fcf', f'{group} FCF 수익률 비교', pr('fcfy'), pf)])
+        peer_block('per', f'{plabel} PER 비교', pr('per'), xf), peer_block('pbr', f'{plabel} PBR 비교', pr('pbr'), xf),
+        peer_block('roe', f'{plabel} ROE 비교', pr('roe'), pf), peer_block('opm', f'{plabel} 영업이익률 비교', pr('opm'), pf),
+        peer_block('growth', f'{plabel} 매출성장률 비교', pr('growth'), pf), peer_block('fcf', f'{plabel} FCF 수익률 비교', pr('fcfy'), pf)])
 
     # 현금흐름·재무상태
     bs = m['bs']
@@ -756,7 +774,7 @@ def page(t, m, f, q, peers):
 {chr(10).join(gauges)}
       </div>
       <div class="dp-metrics-detail-right" id="dpMetricChartPanel">
-        <div class="dp-metrics-right-h" id="dpMetricChartTitle">{esc(group)} PER 비교</div>
+        <div class="dp-metrics-right-h" id="dpMetricChartTitle">{esc(plabel)} PER 비교</div>
         <svg id="dpMetricChart" viewBox="0 0 300 240" width="100%" style="display:block;"></svg>
       </div>
     </div>
@@ -935,6 +953,7 @@ def build_top100():
             status[t] = {'status': '보류', 'reason': problem}
             continue
         built[t] = (m, f, q)
+        m['industry'] = p['industry']
         status[t] = {'status': '기존 페이지' if not p['build_page'] else '대기'}
     for p in plan:
         t = p['ticker']
@@ -942,8 +961,10 @@ def build_top100():
             continue
         group = [built[x['ticker']][0] for x in plan if x['group'] == p['group'] and x['ticker'] in built]
         m, f, q = built[t]
+        peers, industry = peer_set(group, t, p['industry'])
+        m['peer_label'] = f"{INDUSTRY_KO.get(industry, industry)}" if industry else None
         try:
-            out = page(t, m, f, q, peer_window(group, t))
+            out = page(t, m, f, q, peers)
         except Exception as e:  # noqa: BLE001
             status[t] = {'status': '보류', 'reason': f'페이지 생성 실패: {type(e).__name__} {e}'}
             continue
