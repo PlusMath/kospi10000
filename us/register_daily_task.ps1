@@ -1,7 +1,7 @@
 # Registers the daily US Top 100 update (us/daily_update.py) in Windows Task Scheduler.
 # Usage (from the repo root, after `git pull`):
 #   powershell -NoProfile -ExecutionPolicy Bypass -File us\register_daily_task.ps1 -At 07:00
-# Original PC: -At 07:00 (publishes). Second PC: -At 07:10 (double-checks; publishes only if the first PC failed).
+# Original PC: -At 07:00 (publishes). Second PC: -At 08:00 (double-checks; publishes only if the first PC failed).
 #
 # The task runs the script from a dedicated worktree (%LOCALAPPDATA%\kospi10000\auto) that is reset to
 # origin/main on every run, so it always uses the latest published script and never touches your working copy.

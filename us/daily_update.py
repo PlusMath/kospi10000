@@ -1,11 +1,11 @@
 """미국 시총 Top 100 일일 갱신과 두 PC 더블체크.
 
-두 PC가 같은 스크립트를 예약 실행한다(원래 PC 07:00, 다른 PC 07:10 KST).
+두 PC가 같은 스크립트를 예약 실행한다(원래 PC 07:00, 다른 PC 08:00 KST).
 - 먼저 실행한 PC: 시세·업종·상세 보고서를 새로 만들고 테스트·게시 검사를 통과하면 main에 push(운영 반영).
 - 나중에 실행한 PC: 같은 기준일 결과를 독립적으로 다시 만들어 게시본과 비교만 하고 push하지 않는다.
   먼저 실행한 PC가 실패했으면 나중 PC가 대신 게시한다.
 작업은 사용자의 작업 폴더를 건드리지 않도록 %LOCALAPPDATA%/kospi10000/auto 전용 worktree에서 한다.
-결과는 %LOCALAPPDATA%/kospi10000/logs 와 NAS(\\\\JHSS\\public\\hermes\\kospi10000-daily, 연결될 때)에 남긴다.
+결과는 %LOCALAPPDATA%/kospi10000/logs 에 남긴다.
 
 실행: .venv/Scripts/python.exe us/daily_update.py
 """
@@ -93,7 +93,6 @@ REPO = Path(__file__).resolve().parents[1]
 BASE = Path(os.environ.get('LOCALAPPDATA') or Path.home()) / 'kospi10000'
 AUTO = BASE / 'auto'
 LOGS = BASE / 'logs'
-SHARED = Path(r'\\JHSS\public\hermes\kospi10000-daily')
 ENV = {**os.environ, 'PYTHONUTF8': '1', 'PYTHONIOENCODING': 'utf-8', 'GIT_TERMINAL_PROMPT': '0'}
 TESTS = ['tests/integrated_score', 'technical_score/tests', 'tests/us']
 log_lines = []
@@ -184,11 +183,6 @@ def write_report(report):
     text = json.dumps(report, ensure_ascii=False, indent=1)
     (LOGS / f'{name}.json').write_text(text, encoding='utf-8')
     (LOGS / f'{name}.log').write_text('\n'.join(log_lines), encoding='utf-8')
-    try:
-        SHARED.mkdir(exist_ok=True)
-        (SHARED / f'{name}.json').write_text(text, encoding='utf-8')
-    except OSError as e:
-        log(f'NAS 기록 실패(로컬에만 저장): {e}')
 
 
 def main():
