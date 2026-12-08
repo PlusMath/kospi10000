@@ -33,6 +33,74 @@ UA = {'User-Agent': 'Mozilla/5.0'}
 # SEC에 분기(10-Q) 공시가 없고 재무가 달러가 아닌 외국 기업(20-F) — 페이지 대신 목록에 사유 표시
 EXCLUDE = {'TSM': '20-F 제출(대만 달러, 연간만)', 'ASML': '20-F 제출(유로, 연간만)', 'NBIS': '20-F 제출(연간만)'}
 EXCH = {'NSQ': '나스닥', 'NYS': '뉴욕증권거래소', 'AMX': 'NYSE American'}
+NAVER_CODE = {'BRK-B': 'BRKb'}          # 네이버 해외주식 코드가 티커와 다른 종목
+CLASS_B_PER_A = {'BRK.B': 1500}          # SEC EPS가 A주 기준인 종목: A주 1주 = B주 1,500주
+SECTOR_GROUP = {'미분류': '금융'}         # Top 100 업종이 비어 있는 종목(버크셔)의 비교 그룹
+
+
+def top100_plan(stocks):
+    """시총 Top 100 각 종목의 상세페이지 생성 계획. 해외 기업(ADR)은 외화 재무·ADR 비율 처리 전까지 보류한다."""
+    plan = []
+    for s in stocks:
+        t = s['ticker']
+        foreign = s.get('country') != 'United States'
+        plan.append({'ticker': t, 'sec': t.replace('.', '-'), 'group': SECTOR_GROUP.get(s['sector'], s['sector']),
+                     'build_page': not s.get('detail_page') and not foreign,
+                     'skip': '해외 기업(ADR) — 외화 재무제표·ADR 환산 비율 검증 전이라 상세 보고서 보류' if foreign else None,
+                     'company_cap': s.get('market_cap_usd')})
+    return plan
+
+
+def reconcile_shares(f, px, company_cap, ticker):
+    """SEC 주식 수×주가가 회사 시총(Yahoo, Top 100 기준)과 10% 넘게 다르면 주식 수를 회사 시총÷주가로 맞춘다.
+    여러 종류 주식을 가진 회사(마스터카드·블랙스톤·버크셔)에서 SEC 표지의 주식 수가 일부 종류만 담기 때문이다."""
+    if not px or not company_cap:
+        return None
+    k = CLASS_B_PER_A.get(ticker)
+    if k:
+        for part in ('annual', 'quarter'):
+            for r in f[part].values():
+                if r.get('eps') is not None:
+                    r['eps'] /= k
+    if not k and f.get('shares') and abs(px * f['shares'] / company_cap - 1) <= 0.1:
+        return None
+    f['shares'] = company_cap / px
+    note = '회사 시가총액÷주가'
+    return note + (f' (EPS는 Class B 기준, A주 1주=B주 {k:,}주)' if k else '')
+
+
+def fill_missing_eps(f):
+    """최근 4분기 중 EPS가 빠진 분기가 있으면(비자: 주식 종류별 EPS만 공시, 버크셔: 최근 EPS 미공시)
+    빠진 기간만 순이익÷현재 주식 수로 추정한다. 공시된 EPS는 그대로 둔다."""
+    latest = [f['quarter'][k] for k in sorted(f['quarter'])[-4:]]
+    if not f.get('shares') or (len(latest) == 4 and all(r.get('eps') is not None for r in latest)):
+        return False
+    for r in list(f['annual'].values()) + list(f['quarter'].values()):
+        if r.get('eps') is None and r.get('ni') is not None:
+            r['eps'] = r['ni'] / f['shares']
+    return True
+
+
+def top100_gate(m, f, company_cap):
+    """상세 보고서를 게시해도 되는지 검사. 문제가 있으면 사유 문자열, 없으면 None."""
+    if not m.get('mcap') or not company_cap or abs(m['mcap'] / company_cap - 1) > 0.1:
+        return '계산한 시가총액이 회사 시가총액과 10% 넘게 달라 주식 수 검증 필요'
+    if not f.get('annual'):
+        return 'SEC 연간 재무(10-K) 없음 — 신규 상장·지주회사 전환 등'
+    ttm = m.get('ttm') or {}
+    if ttm.get('rev') is None:
+        return 'SEC 매출 항목을 찾지 못함'
+    if ttm.get('ni') is None:
+        return 'SEC 순이익 항목을 찾지 못함'
+    return None
+
+
+def peer_window(group, ticker, size=9):
+    """같은 업종에서 시가총액이 가까운 종목 size개(자기 자신 포함)를 비교 대상으로 쓴다."""
+    ordered = sorted(group, key=lambda p: -(p.get('mcap') or 0))
+    i = next(n for n, p in enumerate(ordered) if p['ticker'] == ticker)
+    start = max(0, min(i - size // 2, len(ordered) - size))
+    return ordered[start:start + size]
 
 
 def get(url):
@@ -49,7 +117,8 @@ def fnum(s):
 
 # ── 시세(네이버) ──
 def quote(t):
-    for rc in (t + '.O', t, t + '.N', t + '.K'):
+    base = NAVER_CODE.get(t) or t
+    for rc in (base + '.O', base, base + '.N', base + '.K'):
         try:
             b = get(f'https://api.stock.naver.com/stock/{rc}/basic')
         except Exception:  # noqa: BLE001
@@ -97,20 +166,27 @@ def short(name):
     return s if len(s) <= 6 else s.split()[0]
 
 
-def metrics(t):
+def metrics(t, company_cap=None, display=None, group=None):
     f = sec.build(t)
     q = quote(t)
     qs = sorted(f['quarter'])
     an = sorted(f['annual'])
     nv = mcap_num(q['mcap_naver'])
-    if f.get('shares') and nv and q['px']:
+    share_note = reconcile_shares(f, q['px'], company_cap, display or t) if company_cap else None
+    if share_note:
+        f['shares_date'] = q['date'] + f'({share_note})'
+    elif company_cap:
+        pass  # SEC 주식 수가 회사 시총과 맞음 — 네이버 시총 기반 분할 보정은 하지 않는다
+    elif f.get('shares') and nv and q['px']:
         r = nv / (q['px'] * f['shares'])
         k = next((c for c in sec.SPLITS if abs(r / c - 1) < 0.06), None)
         if k:  # 최근 공시 뒤 주식분할
             sec.apply_split(f, k)
     elif nv and q['px']:
         f['shares'], f['shares_date'] = nv / q['px'], q['date'] + '(네이버 시총÷주가)'
-    m = dict(ticker=t, group=GROUP_OF.get(t, ''), name=q['name'], short=short(q['name']), px=q['px'], chg=q['chg'], date=q['date'])
+    if company_cap and fill_missing_eps(f):
+        f['shares_date'] = (f.get('shares_date') or q['date']) + ' · EPS는 순이익÷현재 주식 수 추정'
+    m = dict(ticker=display or t, group=group or GROUP_OF.get(t, ''), name=q['name'], short=short(q['name']), px=q['px'], chg=q['chg'], date=q['date'])
     last4 = qs[-4:]
     ttm = {}
     if len(last4) == 4 and (dt.date.fromisoformat(last4[-1]) - dt.date.fromisoformat(last4[0])).days < 300:
@@ -836,7 +912,59 @@ def index_page(all_m, qd=None):
 '''
 
 
+def build_top100():
+    """시총 Top 100 중 상세페이지가 없는 미국 기업의 상세 보고서를 만든다(--top100).
+    기존 AI·데이터센터 페이지·metrics.json·qri.json은 건드리지 않고, 결과는 data/top100_details.json에 남긴다."""
+    import top100
+    snap = json.load(open(os.path.join(HERE, 'data', 'top100.json'), encoding='utf-8'))
+    top100.validate_snapshot(snap)
+    plan = top100_plan(snap['stocks'])
+    built, status = {}, {}
+    for p in plan:
+        t = p['ticker']
+        if p['skip']:
+            status[t] = {'status': '보류', 'reason': p['skip']}
+            continue
+        try:
+            m, f, q = metrics(p['sec'], p['company_cap'], t, p['group'])
+        except Exception as e:  # noqa: BLE001
+            status[t] = {'status': '보류', 'reason': f'데이터 수집 실패: {type(e).__name__} {e}'}
+            continue
+        problem = top100_gate(m, f, p['company_cap'])
+        if problem:
+            status[t] = {'status': '보류', 'reason': problem}
+            continue
+        built[t] = (m, f, q)
+        status[t] = {'status': '기존 페이지' if not p['build_page'] else '대기'}
+    for p in plan:
+        t = p['ticker']
+        if not p['build_page'] or t not in built:
+            continue
+        group = [built[x['ticker']][0] for x in plan if x['group'] == p['group'] and x['ticker'] in built]
+        m, f, q = built[t]
+        try:
+            out = page(t, m, f, q, peer_window(group, t))
+        except Exception as e:  # noqa: BLE001
+            status[t] = {'status': '보류', 'reason': f'페이지 생성 실패: {type(e).__name__} {e}'}
+            continue
+        open(os.path.join(HERE, f'{t}.html'), 'w', encoding='utf-8', newline='\r\n').write(out)
+        status[t] = {'status': '생성'}
+        print('wrote', t)
+    saved = {t: {k: v for k, v in b[0].items() if k not in ('ttm', 'ttm_prev', 'bs')} for t, b in built.items()}
+    out = dict(generated_at=dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'), as_of_date=snap['as_of_date'],
+               status=status, metrics=saved)
+    json.dump(out, open(os.path.join(HERE, 'data', 'top100_details.json'), 'w', encoding='utf-8'),
+              ensure_ascii=False, indent=1, default=str)
+    top100.write_index(HERE)
+    for t, s in status.items():
+        if s['status'] == '보류':
+            print(f"보류 {t}: {s['reason']}")
+
+
 def main():
+    if '--top100' in sys.argv[1:]:
+        build_top100()
+        return
     want = [a.upper() for a in sys.argv[1:] if not a.startswith('-')] or [t for ts in GROUPS.values() for t in ts]
     os.makedirs(os.path.join(HERE, 'data'), exist_ok=True)
     mp = os.path.join(HERE, 'data', 'metrics.json')

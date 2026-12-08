@@ -212,6 +212,9 @@ def write_index(here):
     here = Path(here)
     snapshot = json.loads((here / 'data' / 'top100.json').read_text(encoding='utf-8'))
     validate_snapshot(snapshot)
+    for stock in snapshot['stocks']:
+        page = f"{stock['ticker']}.html"
+        stock['detail_page'] = page if (here / page).is_file() else None
     snapshot['extras'] = legacy_extras(here)
     html = render(snapshot, here)
     target = here / 'index.html'

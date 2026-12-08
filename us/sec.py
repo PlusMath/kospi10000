@@ -15,7 +15,8 @@ MAX_AGE_H = 20  # 캐시 유효 시간
 # 항목별 후보 태그(앞쪽 우선). 회사마다 쓰는 태그가 달라 기간별로 처음 나오는 값을 쓴다.
 TAGS = {
     'rev': ['Revenues', 'RevenueFromContractWithCustomerExcludingAssessedTax', 'RevenueFromContractWithCustomerIncludingAssessedTax',
-            'SalesRevenueNet', 'SalesRevenueGoodsNet', 'Revenue', 'RevenueFromContractsWithCustomers'],
+            'SalesRevenueNet', 'SalesRevenueGoodsNet', 'Revenue', 'RevenueFromContractsWithCustomers',
+            'RevenuesNetOfInterestExpense'],   # 마지막: 은행·증권(이자비용 차감 순영업수익)
     'gp': ['GrossProfit'],
     'oi': ['OperatingIncomeLoss', 'ProfitLossFromOperatingActivities'],
     'pretax': ['IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest',

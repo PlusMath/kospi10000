@@ -103,6 +103,23 @@ def test_write_index_renders_snapshot_with_existing_ai_extras(tmp_path):
     assert data['extras'][1]['market_cap_usd'] is None
 
 
+def test_write_index_links_detail_pages_that_exist_now(tmp_path):
+    import json
+    m = module()
+    (tmp_path / 'data').mkdir()
+    payload = snapshot_payload()
+    payload['stocks'][0]['detail_page'] = 'S0.html'
+    (tmp_path / 'data' / 'top100.json').write_text(json.dumps(payload), encoding='utf-8')
+    (tmp_path / 'S1.html').write_text('new detail', encoding='utf-8')
+    (tmp_path / 'templates').mkdir()
+    (tmp_path / 'templates' / 'index.html').write_text('<script>{{TOP100_DATA}}</script>', encoding='utf-8')
+    m.write_index(tmp_path)
+    html = (tmp_path / 'index.html').read_text(encoding='utf-8')
+    data = json.loads(html.removeprefix('<script>').removesuffix('</script>'))
+    assert data['stocks'][0]['detail_page'] is None
+    assert data['stocks'][1]['detail_page'] == 'S1.html'
+
+
 def test_write_index_refuses_invalid_snapshot_without_overwriting(tmp_path):
     import json
     import pytest
