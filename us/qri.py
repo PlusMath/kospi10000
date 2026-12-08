@@ -11,7 +11,7 @@
 - 내재가치: 요구수익률 10%(한국 12%), 정상화 PER 연도별 상한 40배(한국 30배), 배당성향에 자사주 매입 포함
 - 정규화 최소 모집단 20개(한국 30개 — 이 종목군은 35개뿐)
 """
-import datetime as dt, json, math, os, statistics as st, sys, urllib.request
+import datetime as dt, functools, json, math, os, statistics as st, sys, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -36,6 +36,7 @@ def _get(url):
         return json.loads(r.read().decode('utf-8'))
 
 
+@functools.lru_cache(maxsize=None)
 def monthly(rc):
     try:
         j = _get(f'https://api.stock.naver.com/chart/foreign/item/{rc}/month?startDateTime=201001010000&endDateTime={dt.date.today():%Y%m%d}2359')

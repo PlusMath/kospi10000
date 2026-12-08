@@ -238,6 +238,80 @@ body{background:var(--dp-bg);}
   <div class="dp-logic-chart-note" style="margin-top:10px;">재무는 SEC EDGAR XBRL(10-K·10-Q) 원본 수치, 주가·목표가는 네이버증권 해외주식 기준. 최근 분기 결산일 26.09. 투자 권고가 아니다.</div>
 </div>
 
+<div class="dp-summary" id="dpBuffettBox" data-hist='[["2021-01",258.33],["2021-02",257.62],["2021-03",294.53],["2021-04",325.08],["2021-05",328.73],["2021-06",347.71],["2021-07",356.3],["2021-08",379.38],["2021-09",339.39],["2021-10",323.57],["2021-11",324.46],["2021-12",336.35],["2022-01",313.26],["2022-02",211.03],["2022-03",222.36],["2022-04",200.47],["2022-05",193.64],["2022-06",161.25],["2022-07",159.1],["2022-08",162.93],["2022-09",135.68],["2022-10",93.16],["2022-11",118.1],["2022-12",120.34],["2023-01",148.97],["2023-02",174.94],["2023-03",211.94],["2023-04",240.32],["2023-05",264.72],["2023-06",286.98],["2023-07",318.6],["2023-08",295.89],["2023-09",300.21],["2023-10",301.27],["2023-11",327.15],["2023-12",353.96],["2024-01",390.14],["2024-02",490.13],["2024-03",485.58],["2024-04",430.17],["2024-05",466.83],["2024-06",504.22],["2024-07",474.83],["2024-08",521.31],["2024-09",572.44],["2024-10",567.58],["2024-11",574.32],["2024-12",585.51],["2025-01",689.18],["2025-02",668.2],["2025-03",576.36],["2025-04",549.0],["2025-05",647.49],["2025-06",738.09],["2025-07",773.44],["2025-08",738.7],["2025-09",734.38],["2025-10",648.35],["2025-11",647.95],["2025-12",660.09],["2026-01",716.5],["2026-02",648.18],["2026-03",572.13],["2026-04",611.91],["2026-05",632.51],["2026-06",563.29],["2026-07",556.71],["2026-08",572.34],["2026-09",725.18],["2026-10",614.99],["2026-11",633.47],["2026-12",650.6]]' data-bands='[["2021-09",116.2,198.37],["2021-12",126.94,205.26],["2022-03",125.73,199.53],["2022-06",124.42,188.7],["2022-09",121.17,175.72],["2022-12",115.05,163.84],["2023-03",114.62,160.45],["2023-06",118.43,166.93],["2023-09",124.72,187.21],["2023-12",159.44,230.24],["2024-03",161.7,248.49],["2024-06",166.41,267.2],["2024-09",170.84,281.58],["2024-12",214.52,325.26],["2025-03",217.05,339.01],["2025-06",219.76,353.01],["2025-09",211.67,310.61],["2025-12",248.66,340.93],["2026-03",260.72,372.07],["2026-06",261.16,368.55],["2026-09",266.78,387.08]]' data-iv-low="266.78" data-iv-high="387.08" data-price="650.6">
+  <style>
+    #dpBuffettBox .dpb-sub{font-size:12px;color:var(--dp-text3);margin:-2px 0 10px;}
+    #dpBuffettBox .dpb-h{font-size:12px;font-weight:700;color:var(--dp-text3);margin:14px 0 6px;padding-top:12px;border-top:1px dashed var(--dp-accent-soft2);}
+    #dpBuffettBox .dpb-sub + .dpb-h{border-top:none;margin-top:4px;padding-top:0;}
+    #dpBuffettBox .dpb-type{display:inline-block;font-size:11.5px;font-weight:800;border-radius:5px;padding:2px 7px;margin-right:6px;background:var(--dp-accent-soft2);color:var(--dp-accent);}
+    #dpBuffettBox .dpb-m{padding:7px 0;border-bottom:1px solid var(--dp-accent-soft2);}
+    #dpBuffettBox .dpb-m-top{display:flex;align-items:center;gap:8px;font-size:12.5px;}
+    #dpBuffettBox .dpb-m-n{font-weight:700;width:76px;flex-shrink:0;}
+    #dpBuffettBox .dpb-m-v{font-weight:700;flex:1;min-width:0;}
+    #dpBuffettBox .dpb-m-w{display:flex;align-items:center;gap:5px;width:96px;flex-shrink:0;}
+    #dpBuffettBox .dpb-m-w i{display:block;height:6px;border-radius:3px;background:var(--dp-accent);max-width:60px;}
+    #dpBuffettBox .dpb-m-w b{font-size:11px;color:var(--dp-text3);}
+    #dpBuffettBox .dpb-m-note{font-size:11.5px;color:var(--dp-text4);margin-top:3px;}
+    #dpBuffettBox .dpb-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0;}
+    #dpBuffettBox .dpb-num{background:var(--dp-card);border:1px solid var(--dp-border);border-radius:8px;padding:8px;}
+    #dpBuffettBox .dpb-num .l{font-size:10.5px;color:var(--dp-text4);}
+    #dpBuffettBox .dpb-num .v{font-size:14px;font-weight:800;margin-top:2px;}
+    #dpBuffettBox .dpb-chart{display:block;width:100%;height:auto;margin:4px 0 8px;touch-action:pan-y;}
+    #dpBuffettBox .dpb-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;color:var(--dp-text3);}
+    #dpBuffettBox .dpb-legend i{display:inline-block;width:14px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle;}
+    #dpBuffettBox .dpb-ctl{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:4px;}
+    #dpBuffettBox .dpb-rng{display:flex;gap:4px;}
+    #dpBuffettBox .dpb-rng button{font:inherit;font-size:12px;font-weight:700;padding:4px 10px;border-radius:6px;border:1px solid var(--dp-border);background:var(--dp-card);color:var(--dp-text3);cursor:pointer;}
+    #dpBuffettBox .dpb-rng button.on{background:var(--dp-accent);border-color:var(--dp-accent);color:#fff;}
+    #dpBuffettBox .dpb-readout{font-size:12.5px;color:var(--dp-text2);min-height:18px;margin:-2px 0 4px;}
+    #dpBuffettBox .dpb-cap{font-size:11.5px;color:var(--dp-text4);margin-bottom:8px;}
+    #dpBuffettBox .dpb-verdict{font-size:13px;font-weight:800;margin-bottom:4px;}
+    /* 리포트형: 한 줄 판단 → 범위 막대 → 방식별 카드 → 분기별 그래프 */
+    #dpBuffettBox .dpb-say{display:flex;align-items:flex-start;gap:10px;margin:12px 0 4px;padding:12px 14px;border-radius:12px;background:var(--dp-accent-soft);}
+    #dpBuffettBox .dpb-say .dpb-verdict{margin:0;font-size:14.5px;font-weight:600;line-height:1.6;}
+    #dpBuffettBox .dpb-badge{flex-shrink:0;font-size:12px;font-weight:800;padding:3px 9px;border-radius:7px;margin-top:2px;}
+    #dpBuffettBox .dpb-badge.under{background:var(--dp-good,oklch(0.55 0.13 155));color:var(--dp-card);}
+    #dpBuffettBox .dpb-badge.fair{background:var(--dp-good-soft,oklch(0.55 0.13 155 / .14));color:var(--dp-good,oklch(0.55 0.13 155));}
+    #dpBuffettBox .dpb-badge.over,#dpBuffettBox .dpb-badge.hold{background:var(--dp-border);color:var(--dp-text2);}
+    #dpBuffettBox .dpb-bar{position:relative;height:76px;margin:8px 4px 6px;}
+    #dpBuffettBox .dpb-bar .ax{position:absolute;left:0;right:0;top:35px;height:2px;border-radius:1px;background:var(--dp-border);}
+    #dpBuffettBox .dpb-bar .band{position:absolute;top:25px;height:22px;border-radius:7px;background:var(--dp-good-soft,oklch(0.55 0.13 155 / .14));border:2px solid var(--dp-good,oklch(0.55 0.13 155));box-sizing:border-box;}
+    #dpBuffettBox .dpb-bar .now{position:absolute;top:14px;width:3px;height:44px;margin-left:-1.5px;border-radius:2px;background:var(--dp-up);}
+    #dpBuffettBox .dpb-bar label{position:absolute;font-size:12px;font-weight:700;white-space:nowrap;transform:translateX(-50%);font-variant-numeric:tabular-nums;}
+    #dpBuffettBox .dpb-bar label.lo,#dpBuffettBox .dpb-bar label.hi{top:54px;color:var(--dp-text2);}
+    #dpBuffettBox .dpb-bar label.cur{top:-4px;color:var(--dp-up);}
+    #dpBuffettBox .dpb-bar label small{font-size:11px;font-weight:500;color:var(--dp-text3);margin-right:4px;}
+    #dpBuffettBox .dpb-bar label.cur small{color:inherit;}
+    #dpBuffettBox .dpb-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:4px 0 6px;}
+    #dpBuffettBox .dpb-card{padding:12px 14px;border-radius:12px;background:var(--dp-card);border:1px solid var(--dp-border);min-width:0;}
+    #dpBuffettBox .dpb-card-h{display:flex;justify-content:space-between;gap:6px;font-size:12px;font-weight:700;color:var(--dp-text3);}
+    #dpBuffettBox .dpb-card-v{font-size:16px;font-weight:800;margin:4px 0 6px;font-variant-numeric:tabular-nums;}
+    #dpBuffettBox .dpb-card-w{display:block;height:4px;border-radius:2px;background:var(--dp-border);margin-bottom:8px;}
+    #dpBuffettBox .dpb-card-w i{display:block;height:100%;border-radius:2px;background:var(--dp-accent);}
+    #dpBuffettBox .dpb-card .dpb-m-note{margin:0;font-size:12px;line-height:1.55;}
+    @media (max-width:640px){
+      #dpBuffettBox .dpb-say .dpb-verdict{font-size:14px;}
+      #dpBuffettBox .dpb-card .dpb-m-note{font-size:12.5px;}
+    }
+  </style>
+  <div class="dp-summary-l">내재가치 평가</div>
+  <div class="dpb-sub">SEC 10-K 연간 재무 FY2016~FY2025 + 26.09 결산 분기 재무·최근 4분기 실적 기준 · 요구수익률 10% · 안전마진 미적용</div>
+  <div class="dpb-say"><span class="dpb-badge" id="dpbBadge"></span><div class="dpb-verdict" id="dpbVerdict"></div></div>
+  <div class="dpb-bar" id="dpbBar" role="img" aria-label="가중 내재가치와 현재가 위치: 하단 $266.78, 상단 $387.08"></div>
+  <div class="dpb-h"><span class="dpb-type">경기민감형</span>평가 방식별 내재가치 <span style="font-weight:400">(영업이익률 표준편차 6.7%p)</span> · 방식 간 일치도 <span style="color:oklch(0.62 0.16 60)">낮음</span></div>
+  <div class="dpb-cards">
+  <div class="dpb-card"><div class="dpb-card-h"><span>DCF</span><span>가중 30%</span></div><div class="dpb-card-v">$160.71 ~ $414.45</div><span class="dpb-card-w"><i style="width:30%"></i></span><div class="dpb-m-note">주주이익(영업현금흐름−설비투자) 10년 평균 ~ 최근 4분기, 성장률 3%</div></div>
+  <div class="dpb-card"><div class="dpb-card-h"><span>RIM</span><span>가중 30%</span></div><div class="dpb-card-v">$193.05 ~ $217.92</div><span class="dpb-card-w"><i style="width:30%"></i></span><div class="dpb-m-note">BPS $105.86, ROE 25.9~29.7%</div></div>
+  <div class="dpb-card"><div class="dpb-card-h"><span>정상화 PER</span><span>가중 40%</span></div><div class="dpb-card-v">$401.62 ~ $493.41</div><span class="dpb-card-w"><i style="width:40%"></i></span><div class="dpb-m-note">가중평균 EPS $16.68 × 과거 PER 24.1~29.6배</div></div>
+  </div>
+  <div class="dpb-h">분기별 내재가치와 월말 주가</div>
+  <div class="dpb-ctl"><div class="dpb-legend"><span><i style="background:var(--dp-accent);height:3px"></i>월말 주가</span><span><i style="background:oklch(0.68 0.13 150 / 0.5)"></i>1분기</span><span><i style="background:oklch(0.68 0.13 195 / 0.5)"></i>2분기</span><span><i style="background:oklch(0.68 0.13 300 / 0.5)"></i>3분기</span><span><i style="background:oklch(0.68 0.13 60 / 0.5)"></i>4분기(연간)</span></div><div class="dpb-rng"><button type="button" data-m="12">1년</button><button type="button" data-m="36">3년</button><button type="button" class="on" data-m="0">5년</button></div></div>
+  <svg class="dpb-chart" id="dpbChart" viewBox="0 0 600 240" role="img" aria-label="주가와 분기별 내재가치 범위"></svg>
+  <div class="dpb-readout" id="dpbReadout"></div>
+  <div class="dpb-cap">밴드 색은 내재가치 계산에 쓴 재무제표(회계 분기 말 기준)를 나타내며, 다음 분기 말까지 유지된다. 그래프를 누르거나 마우스를 올리면 그 시점 값을 볼 수 있다.</div>
+  <div class="dp-logic-chart-note">업황에 따라 이익 변동이 커 10년 이익을 최근일수록 가중 평균한 정상화 PER 비중을 높였다(DCF·RIM·정상화 PER 3:3:4). DCF 상단은 최근 4분기 이익이 계속된다고 가정한 값이다. 평가 방식 간 결과 차이가 커 신뢰도가 낮다. 미국 종목은 요구수익률 10%, 과거 PER 상한 40배를 쓰고, 주주환원율(RIM 성장 계산)에 배당과 자사주 매입을 함께 넣었다. DCF에는 순현금(현금+단기투자−차입금, 0 이상만)을 더했다. 가중 내재가치는 방식별 하단·상단을 종목 유형에 따른 가중치로 평균한 값이다. 주가 예측이 아니라 재무제표로 추정한 기업 가치이며, 투자 권고가 아니다.</div>
+</div>
+
 <nav class="dp-sidenav" id="dpSidenav">
   <button type="button" data-id="tech" onclick="dpNavClick(event,'tech')">1. 기술적 분석</button>
   <button type="button" data-id="fund" onclick="dpNavClick(event,'fund')">2. 기본적 분석</button>
@@ -643,6 +717,154 @@ body{background:var(--dp-bg);}
 <script>
 const SECTION_IDS = ['tech','fund','valuation','cash','consensus'];
 let _dpTechDrawn = false, _dpAnnualDrawn = false, _dpQtrDrawn = false, _dpCashDrawn = false; let _dpMetricChartInit = false;
+// -- 내재가치 평가: 월간 주가 선 그래프 위에 분기별 내재가치 하단~상단 밴드(분기별 색) 표시, 기간 선택 (valuation/chart.js에서 생성) --
+(function () {
+  const box = document.getElementById('dpBuffettBox');
+  const pEl = document.querySelector(box ? (box.dataset.priceSel || '.dp-price') : '.dp-price');
+  if (!box || !pEl || !box.dataset.bands) return;
+  const price = box.dataset.price ? +box.dataset.price : parseFloat(pEl.textContent.replace(/[^0-9.]/g, ''));
+  const low = +box.dataset.ivLow, high = +box.dataset.ivHigh;
+  const won = (v) => '$' + (+v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  // 한 줄 판단 + 배지(리포트형). 구형 박스(dpbPrice 숫자 칸)도 계속 채움
+  let verdict, badge, cls;
+  if (box.dataset.hold) { badge = '평가 보류'; cls = 'hold'; verdict = '적자·고성장 단계라 장부가치 기준 참고값만 제시합니다.'; }
+  else if (price < low) { badge = '저평가'; cls = 'under'; verdict = `현재가 ${won(price)}은 내재가치 하단 ${won(low)}보다 ${Math.round((1 - price / low) * 100)}% 낮습니다. 보수적으로 잡은 가치보다도 싼 구간입니다.`; }
+  else if (price <= high) { badge = '범위 안'; cls = 'fair'; verdict = `현재가 ${won(price)}은 내재가치 범위 ${won(low)}~${won(high)} 안, 하단에서 ${Math.round((price - low) / (high - low) * 100)}% 지점에 있습니다.`; }
+  else { badge = '고평가'; cls = 'over'; verdict = `현재가 ${won(price)}은 내재가치 상단 ${won(high)}보다 ${Math.round((price / high - 1) * 100)}% 높습니다. 지금의 이익 수준이 오래 이어진다는 기대가 주가에 들어 있다는 뜻입니다.`; }
+  const bEl = document.getElementById('dpbBadge');
+  if (bEl) { bEl.textContent = badge; bEl.className = 'dpb-badge ' + cls; }
+  document.getElementById('dpbVerdict').textContent = bEl ? verdict : badge + ' — ' + verdict;
+  const pOld = document.getElementById('dpbPrice');
+  if (pOld) pOld.textContent = won(price);
+  // 범위 막대: 초록 = 가중 내재가치 하단~상단, 빨간 선 = 현재가
+  const bar = document.getElementById('dpbBar');
+  if (bar && low >= 0 && high > 0) {
+    const a = Math.min(low, price) * 0.85, b = Math.max(high, price) * 1.08, x = (v) => (v - a) / (b - a) * 100;
+    bar.innerHTML = `<div class="ax"></div><div class="band" style="left:${x(low)}%;width:${x(high) - x(low)}%"></div><div class="now" style="left:${x(price)}%"></div>`
+      + `<label class="lo"><small>하단</small>${won(low)}</label>`
+      + `<label class="hi"><small>상단</small>${won(high)}</label>`
+      + `<label class="cur"><small>현재가</small>${won(price)}</label>`;
+    // 라벨 배치(px): 각자 기준점 가운데 → 하단·상단이 겹치면 둘 사이 가운데를 기준으로 좌우로 벌림 → 막대 안으로 밀어 넣음
+    const place = () => {
+      const W = bar.clientWidth;
+      if (!W) return;
+      const [lo, hi, cur] = ['lo', 'hi', 'cur'].map((c) => bar.querySelector('label.' + c));
+      const fit = (l, w) => Math.min(Math.max(l, 0), W - w);
+      const wl = lo.offsetWidth, wh = hi.offsetWidth, wc = cur.offsetWidth;
+      const pl = x(low) / 100 * W, ph = x(high) / 100 * W;
+      let ll = pl - wl / 2, lh = ph - wh / 2;
+      if (ll + wl + 8 > lh) { const mid = (pl + ph) / 2; ll = mid - 4 - wl; lh = mid + 4; }
+      ll = fit(ll, wl); lh = fit(lh, wh);
+      if (ll + wl + 8 > lh) { if (lh + wh >= W) ll = lh - 8 - wl; else lh = ll + wl + 8; }
+      lo.style.left = ll + 'px'; hi.style.left = lh + 'px';
+      cur.style.left = fit(x(price) / 100 * W - wc / 2, wc) + 'px';
+      [lo, hi, cur].forEach((e) => { e.style.transform = 'none'; });
+    };
+    place();
+    window.addEventListener('resize', place);
+  } else if (bar) bar.hidden = true;
+  const svg = document.getElementById('dpbChart');
+  const readout = document.getElementById('dpbReadout');
+  const all = JSON.parse(box.dataset.hist).map(h => ({ d: h[0], c: h[1] }));
+  const bands = JSON.parse(box.dataset.bands); // [quarter-end 'YYYY-MM', low, high]
+  const today = new Date().toISOString().slice(0, 7);
+  if (today > all[all.length - 1].d) all.push({ d: today, c: price }); else all[all.length - 1].c = price;
+  // 분기별 색: 1Q 초록 · 2Q 청록 · 3Q 보라 · 4Q(사업보고서) 주황
+  const QHUE = {"01": 150, "02": 150, "03": 150, "04": 195, "05": 195, "06": 195, "07": 300, "08": 300, "09": 300, "10": 60, "11": 60, "12": 60};
+  const QNAME = {"01": "1분기", "02": "1분기", "03": "1분기", "04": "2분기", "05": "2분기", "06": "2분기", "07": "3분기", "08": "3분기", "09": "3분기", "10": "4분기(연간)", "11": "4분기(연간)", "12": "4분기(연간)"};
+  const mNum = d => (+d.slice(0, 4)) * 12 + (+d.slice(5, 7)) - 1;
+  const NS = 'http://www.w3.org/2000/svg';
+  const fmtK = v => '$' + (+v.toFixed(v < 10 ? 1 : 0)).toLocaleString('en-US');
+  const bandAt = d => { let b = null; bands.forEach(x => { if (x[0] <= d) b = x; }); return b; };  // 값이 null이면 그 분기는 평가 공백(최근 4분기 적자)
+  let state = null;
+
+  function draw(months) {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const pts = months ? all.slice(Math.max(0, all.length - months - 1)) : all;
+    const n = pts.length, m0 = mNum(pts[0].d), m1 = mNum(pts[n - 1].d);
+    const segs = [];
+    bands.forEach((b, i) => {
+      const s = Math.max(mNum(b[0]), m0), e = Math.min(i + 1 < bands.length ? mNum(bands[i + 1][0]) : m1, m1);
+      if (b[1] != null && (e > s || (i === bands.length - 1 && e >= s))) segs.push({ s: s - m0, e: Math.max(e, s) - m0, lo: b[1], hi: b[2], q: b[0] });
+    });
+    const W = Math.max(300, Math.min(760, Math.round(svg.getBoundingClientRect().width) || 600));
+    const H = W < 480 ? 230 : 250, pL = 40, pR = 92, pT = 34, pB = 24, cW = W - pL - pR, cH = H - pT - pB;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    const vals = pts.map(p => p.c).concat(segs.map(s => s.lo), segs.map(s => s.hi));
+    const vMin = Math.min(...vals) * 0.92, vMax = Math.max(...vals) * 1.06;
+    const x = i => pL + cW * i / (n - 1);
+    const y = v => pT + cH * (1 - (v - vMin) / (vMax - vMin));
+    function el(tag, attrs, text) {
+      const e = document.createElementNS(NS, tag);
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      if (text != null) e.textContent = text;
+      svg.appendChild(e); return e;
+    }
+    const step = Math.pow(10, Math.floor(Math.log10((vMax - vMin) / 4)));
+    const tick = [1, 2, 2.5, 5, 10].map(m => m * step).find(s => (vMax - vMin) / s <= 5);
+    for (let v = Math.ceil(vMin / tick) * tick; v <= vMax; v += tick) {
+      el('line', { x1: pL, x2: W - pR, y1: y(v), y2: y(v), style: 'stroke:var(--dp-border)', 'stroke-width': 1 });
+      el('text', { x: pL - 6, y: y(v) + 4, 'text-anchor': 'end', 'font-size': 11, style: 'fill:var(--dp-text4)' }, fmtK(v));
+    }
+    segs.forEach(s => {
+      const h = QHUE[s.q.slice(5, 7)], x0 = x(s.s), x1 = Math.max(x(s.e), x0 + 3);
+      el('rect', { x: x0, y: y(s.hi), width: x1 - x0, height: Math.max(1, y(s.lo) - y(s.hi)), style: `fill:oklch(0.68 0.13 ${h} / 0.28)` });
+      [s.hi, s.lo].forEach(v => el('line', { x1: x0, x2: x1, y1: y(v), y2: y(v), style: `stroke:oklch(0.55 0.14 ${h})`, 'stroke-width': 1.5 }));
+    });
+    const last = segs[segs.length - 1];
+    [[last.hi, '상단', -2], [last.lo, '하단', 11]].forEach(([v, lab, dy]) =>
+      el('text', { x: W - pR + 6, y: y(v) + dy, 'font-size': 11, 'font-weight': 700, style: 'fill:oklch(0.5 0.13 150)' }, lab + ' ' + won(v)));
+    const short = n <= 14;
+    pts.forEach((p, i) => {
+      const mm = p.d.slice(5, 7);
+      const yearMark = mm === '01';
+      if (short ? ['01', '04', '07', '10'].includes(mm) : yearMark) {
+        el('text', { x: x(i), y: H - 8, 'text-anchor': 'middle', 'font-size': 11, style: 'fill:var(--dp-text4)' }, short ? p.d.slice(2, 4) + '.' + mm : p.d.slice(0, 4));
+        el('line', { x1: x(i), x2: x(i), y1: pT, y2: pT + cH, style: 'stroke:var(--dp-border)', 'stroke-width': 1, 'stroke-dasharray': '2 3' });
+      }
+    });
+    el('polyline', { points: pts.map((p, i) => x(i) + ',' + y(p.c)).join(' '), fill: 'none', style: 'stroke:var(--dp-accent)', 'stroke-width': 2, 'stroke-linejoin': 'round' });
+    const lx = x(n - 1), ly = y(price);
+    el('circle', { cx: lx, cy: ly, r: 4, style: 'fill:var(--dp-accent)' });
+    const near = Math.abs(ly - y(last.hi)) < 14 || Math.abs(ly - y(last.lo)) < 14;
+    el('text', { x: lx + 6, y: near ? ly + (ly < y(last.hi) ? -10 : 18) : ly + 4, 'font-size': 11, 'font-weight': 800, style: 'fill:var(--dp-accent)' }, '현재 ' + won(price));
+    const cross = el('line', { x1: 0, x2: 0, y1: pT, y2: pT + cH, style: 'stroke:var(--dp-text4);visibility:hidden', 'stroke-width': 1 });
+    const dot = el('circle', { r: 3.5, style: 'fill:var(--dp-accent);visibility:hidden' });
+    state = { pts, n, x, y, cW, pL, W, cross, dot };
+  }
+
+  function show(i) {
+    const s = state, p = s.pts[i], b = bandAt(p.d);
+    s.cross.setAttribute('x1', s.x(i)); s.cross.setAttribute('x2', s.x(i)); s.cross.style.visibility = 'visible';
+    s.dot.setAttribute('cx', s.x(i)); s.dot.setAttribute('cy', s.y(p.c)); s.dot.style.visibility = 'visible';
+    let txt = `<b>${p.d.replace('-', '.')}</b> 주가 ${won(p.c)}`;
+    if (b) {
+      const h = QHUE[b[0].slice(5, 7)];
+      txt += ` · <span style="color:oklch(0.5 0.14 ${h});font-weight:700">${b[0].replace('-', '.')} 결산(${QNAME[b[0].slice(5, 7)]}) 기준</span> ` +
+        (b[1] == null ? '이 시점 재무로는 이익 기반 내재가치 없음(적자·고성장 단계 또는 연간 재무 3년 미만)' : `내재가치 ${won(b[1])} ~ ${won(b[2])}`);
+    }
+    readout.innerHTML = txt;
+  }
+  function onMove(ev) {
+    const r = svg.getBoundingClientRect(), s = state;
+    const vx = (ev.clientX - r.left) * (s.W / r.width);
+    const i = Math.max(0, Math.min(s.n - 1, Math.round((vx - s.pL) / s.cW * (s.n - 1))));
+    show(i);
+  }
+  svg.addEventListener('pointermove', onMove);
+  svg.addEventListener('pointerdown', onMove);
+  svg.addEventListener('pointerleave', () => { state.cross.style.visibility = 'hidden'; state.dot.style.visibility = 'hidden'; show(state.n - 1); state.cross.style.visibility = 'hidden'; state.dot.style.visibility = 'hidden'; });
+
+  const btns = box.querySelectorAll('.dpb-rng button');
+  btns.forEach(btn => btn.addEventListener('click', () => {
+    btns.forEach(b => b.classList.toggle('on', b === btn));
+    draw(+btn.dataset.m || 0);
+    show(state.n - 1); state.cross.style.visibility = 'hidden'; state.dot.style.visibility = 'hidden';
+  }));
+  draw(0);
+  show(state.n - 1); state.cross.style.visibility = 'hidden'; state.dot.style.visibility = 'hidden';
+  if (typeof addChartExpandButton === 'function') addChartExpandButton(svg);
+})();
 function dpEnsureLazyDraw(id) {
   if (id === 'tech' && !_dpTechDrawn) {
     _dpTechDrawn = true;

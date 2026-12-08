@@ -268,9 +268,132 @@ def rel_txt(v, peers, higher_is='비싸다', lower_is='싸다', unit='배'):
     return f'그룹 중앙값 {med:.1f}{unit} 대비 {abs(r):.0f}% {word}.'
 
 
+# ── 내재가치 박스(KOSPI 종목 페이지의 #dpBuffettBox와 같은 구성) ──
+QHUE_N = {1: 150, 2: 195, 3: 300, 4: 60}
+QNAME_N = {1: '1분기', 2: '2분기', 3: '3분기', 4: '4분기(연간)'}
+
+
+def _d(s):
+    return dt.date.fromisoformat(s)
+
+
+def iv_hist(m, f, mon):
+    """분기 말마다 그 분기까지의 재무(연간·분기 말 자본·최근 4분기)로 내재가치 범위를 다시 계산. [[YYYY-MM, lo, hi], ...]"""
+    import qri
+    Q, qs = f['quarter'], sorted(f['quarter'])
+    cut = (dt.date.today() - dt.timedelta(days=5 * 365 + 100)).isoformat()
+    out = []
+    for i, e in enumerate(qs):
+        if e < cut or i < 3 or (_d(e) - _d(qs[i - 3])).days >= 300:
+            continue
+        b = f['bs'].get(e)
+        if not b or not b.get('equity'):
+            continue
+        l4 = qs[i - 3:i + 1]
+        ttm = {k: sum(Q[x][k] for x in l4) for k in ('ni', 'eps') if all(Q[x].get(k) is not None for x in l4)}
+        sh = ttm['ni'] / ttm['eps'] if (ttm.get('ni') or 0) > 0 and (ttm.get('eps') or 0) > 0 else m['shares']
+        mm = dict(m, ttm=ttm, bs=b, shares=sh, fcf=None,
+                  net_cash=(b.get('cash') or 0) + (b.get('sti') or 0) - (b.get('debt_sum') or 0))
+        ff = dict(annual={k: v for k, v in f['annual'].items() if k <= e}, bs={k: v for k, v in f['bs'].items() if k <= e})
+        try:
+            iv = qri.intrinsic(mm, ff, None, mon)
+        except Exception:  # noqa: BLE001
+            iv = {}
+        ok = 'low' in iv and len(iv.get('methods', [])) >= 2 and iv['low'] > 0
+        out.append([e[:7], round(iv['low'], 2) if ok else None, round(iv['high'], 2) if ok else None])
+    return out
+
+
+def iv_box(t, m, f, q):
+    """(박스 HTML, 그래프 스크립트). 평가 보류·불가면 사유만 담은 박스와 빈 스크립트."""
+    import qri
+    import render as R  # valuation/render.py — 스타일·그래프 스크립트·유형 설명 공유
+    mon = qri.monthly(q['rc'])
+    iv = qri.intrinsic(m, f, q, mon)
+    head = '  <div class="dp-summary-l">내재가치 평가</div>\n'
+    if iv.get('hold') or 'low' not in iv or iv['low'] <= 0:
+        why = (f"{iv.get('model_type')}형({iv.get('model_reason', '')}) — 이익이 아직 안정되지 않은 단계라 이익 기반 내재가치(DCF·RIM·정상화 PER)를 계산하지 않았다. "
+               '성장 기업의 미래 가치는 재무제표만으로 추정하기 어렵다.' if iv.get('hold') else
+               f"내재가치를 계산하지 못했다: {iv.get('error', '유효한 범위 없음')}. 연간 보고서(10-K)가 3년 이상 쌓이고 자본이 플러스여야 계산한다.")
+        return (f'<div class="dp-summary" id="dpBuffettBox">\n{head}  <div class="dp-logic-chart-note">{esc(why)} 투자 권고가 아니다.</div>\n</div>', '')
+    lo, hi = iv['low'], iv['high']
+    bands = iv_hist(m, f, mon)
+    cur_q = (m.get('bs_end') or '')[:7]
+    if bands and bands[-1][0] == cur_q:
+        bands[-1] = [cur_q, round(lo, 2), round(hi, 2)]   # 마지막 분기는 현재 주식 수·순현금 기준 값으로
+    else:
+        bands.append([cur_q, round(lo, 2), round(hi, 2)])
+    y0 = dt.date.today().year - 5
+    hist = [[k[:4] + '-' + k[4:], round(v, 2)] for k, v in sorted(mon.items()) if int(k[:4]) >= y0]
+    # 회계연도 결산월 기준 분기 번호(엔비디아처럼 1월 결산이면 4·7·10·1월이 1~4분기)
+    fm = int(max(f['annual'])[5:7]) if f['annual'] else 12
+    qn = lambda mo: ((mo - fm - 1) % 12) // 3 + 1
+    qhue = {f'{mo:02d}': QHUE_N[qn(mo)] for mo in range(1, 13)}
+    qname = {f'{mo:02d}': QNAME_N[qn(mo)] for mo in range(1, 13)}
+    js = R.CHART_JS
+    usd2 = "(v) => '$' + (+v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })"
+    reps = [
+        ("if (!box || !pEl) return;", "if (!box || !pEl || !box.dataset.bands) return;"),
+        ("const won = (v) => Math.round(v).toLocaleString() + '원';", f"const won = {usd2};"),
+        ("const QHUE = { '03': 150, '06': 195, '09': 300, '12': 60 };", f'const QHUE = {json.dumps(qhue)};'),
+        ("const QNAME = { '03': '1분기', '06': '반기', '09': '3분기', '12': '사업보고서' };", f'const QNAME = {json.dumps(qname, ensure_ascii=False)};'),
+        ("const fmtK = v => v >= 10000 ? (+(v / 10000).toFixed(1)).toLocaleString() + '만' : Math.round(v).toLocaleString();",
+         "const fmtK = v => '$' + (+v.toFixed(v < 10 ? 1 : 0)).toLocaleString('en-US');"),
+        ("${b[0].slice(0, 4)}년 ${QNAME[b[0].slice(5, 7)]} 기준", "${b[0].replace('-', '.')} 결산(${QNAME[b[0].slice(5, 7)]}) 기준"),
+        ("'최근 4분기 적자로 이익 기반 내재가치 없음'", "'이 시점 재무로는 이익 기반 내재가치 없음(적자·고성장 단계 또는 연간 재무 3년 미만)'"),
+    ]
+    for a, b in reps:
+        assert a in js, a
+        js = js.replace(a, b)
+    js = re.sub(r'Math\.round\((\w+)\)\.toLocaleString\(\)', r'won(\1)', js)
+    tw = sum(iv['method_weights'].values())
+    cards = '\n'.join(
+        f'  <div class="dpb-card"><div class="dpb-card-h"><span>{esc(x["name"])}</span><span>가중 {round(iv["method_weights"][x["name"]] / tw * 100)}%</span></div>'
+        f'<div class="dpb-card-v">${x["low"]:,.2f} ~ ${x["high"]:,.2f}</div>'
+        f'<span class="dpb-card-w"><i style="width:{round(iv["method_weights"][x["name"]] / tw * 100)}%"></i></span>'
+        f'<div class="dpb-m-note">{esc(x["note"])}</div></div>' for x in iv['method_detail'])
+    cf = '단일 방식' if len(iv['methods']) == 1 else R.conf(iv['spread'])
+    typ = iv['model_type']
+    note = R.TYPE_NOTE.get(typ, '')
+    if iv.get('missing_methods'):
+        note += f" 데이터 부족으로 {', '.join(iv['missing_methods'])}은(는) 계산에서 빠졌고 나머지 방식의 가중치를 비례 배분했다."
+        if iv['method_coverage'] < 0.7:
+            note += ' 평가방법 커버리지가 70% 미만이라 통합 매력도의 내재가치 점수에는 쓰지 않는다.'
+    if cf == '낮음':
+        note += ' 평가 방식 간 결과 차이가 커 신뢰도가 낮다.'
+    note += (' 미국 종목은 요구수익률 10%, 과거 PER 상한 40배를 쓰고, 주주환원율(RIM 성장 계산)에 배당과 자사주 매입을 함께 넣었다.'
+             ' DCF에는 순현금(현금+단기투자−차입금, 0 이상만)을 더했다.')
+    ys = [e for e in sorted(f['annual']) if f['annual'][e].get('ni') is not None][-10:]
+    sub = f"SEC 10-K 연간 재무 {fy(ys[0])}~{fy(ys[-1])} + {ql(m['bs_end'])} 결산 분기 재무·최근 4분기 실적 기준 · 요구수익률 10% · 안전마진 미적용"
+    legend = ''.join(f'<span><i style="background:oklch(0.68 0.13 {QHUE_N[k]} / 0.5)"></i>{QNAME_N[k]}</span>' for k in (1, 2, 3, 4))
+    chart = R.CHART.replace(R.CHART[R.CHART.index('<span><i style="background:oklch(0.68 0.13 150'):R.CHART.index('</div><div class="dpb-rng">')], legend)
+    chart = chart.replace('분기 말 기준', '회계 분기 말 기준')
+    conf_c = R.CONF_COLOR[cf]
+    attrs = (f" data-hist='{json.dumps(hist, separators=(',', ':'))}' data-bands='{json.dumps(bands, separators=(',', ':'))}'"
+             f' data-iv-low="{lo:.2f}" data-iv-high="{hi:.2f}" data-price="{m["px"]}"')
+    box = f'''<div class="dp-summary" id="dpBuffettBox"{attrs}>
+{R.STYLE}
+{head}  <div class="dpb-sub">{esc(sub)}</div>
+  <div class="dpb-say"><span class="dpb-badge" id="dpbBadge"></span><div class="dpb-verdict" id="dpbVerdict"></div></div>
+  <div class="dpb-bar" id="dpbBar" role="img" aria-label="가중 내재가치와 현재가 위치: 하단 ${lo:,.2f}, 상단 ${hi:,.2f}"></div>
+  <div class="dpb-h"><span class="dpb-type">{esc(typ)}형</span>평가 방식별 내재가치 <span style="font-weight:400">({esc(iv.get('model_reason', ''))})</span> · 방식 간 일치도 <span style="color:{conf_c}">{cf}</span></div>
+  <div class="dpb-cards">
+{cards}
+  </div>
+  <div class="dpb-h">분기별 내재가치와 월말 주가</div>
+{chart}  <div class="dp-logic-chart-note">{esc(note)} 가중 내재가치는 방식별 하단·상단을 종목 유형에 따른 가중치로 평균한 값이다. 주가 예측이 아니라 재무제표로 추정한 기업 가치이며, 투자 권고가 아니다.</div>
+</div>'''
+    return box, js
+
+
 # ── 페이지 ──
 def page(t, m, f, q, peers):
     head, js_a, js_b = template_parts()
+    try:
+        ivb, ivjs = iv_box(t, m, f, q)
+    except Exception as e:  # noqa: BLE001
+        print(f'  내재가치 박스 실패 {t}: {type(e).__name__} {e}')
+        ivb, ivjs = '', ''
     name = q['name']
     group = m['group']
     px = q['px']
@@ -445,6 +568,8 @@ def page(t, m, f, q, peers):
   <div class="dp-logic-chart-note" style="margin-top:10px;">재무는 SEC EDGAR XBRL(10-K·10-Q) 원본 수치, 주가·목표가는 네이버증권 해외주식 기준. 최근 분기 결산일 {ql(lq) if lq else '—'}. 투자 권고가 아니다.</div>
 </div>
 
+{ivb}
+
 <nav class="dp-sidenav" id="dpSidenav">
   <button type="button" data-id="tech" onclick="dpNavClick(event,'tech')">1. 기술적 분석</button>
   <button type="button" data-id="fund" onclick="dpNavClick(event,'fund')">2. 기본적 분석</button>
@@ -605,6 +730,7 @@ def page(t, m, f, q, peers):
     script = f'''<script>
 const SECTION_IDS = ['tech','fund','valuation','cash','consensus'];
 let _dpTechDrawn = false, _dpAnnualDrawn = false, _dpQtrDrawn = false, _dpCashDrawn = false; let _dpMetricChartInit = false;
+{ivjs}
 function dpEnsureLazyDraw(id) {{
   if (id === 'tech' && !_dpTechDrawn) {{
     _dpTechDrawn = true;
