@@ -405,11 +405,13 @@ def iv_box(t, m, f, q):
     iv = qri.intrinsic(m, f, q, mon)
     head = '  <div class="dp-summary-l">내재가치 평가</div>\n'
     if iv.get('hold') or 'low' not in iv or iv['low'] <= 0:
+        m['iv'] = {'status': 'hold' if iv.get('hold') else 'error', 'why': iv.get('model_reason') if iv.get('hold') else iv.get('error')}
         why = (f"{iv.get('model_type')}형({iv.get('model_reason', '')}) — 이익이 아직 안정되지 않은 단계라 이익 기반 내재가치(DCF·RIM·정상화 PER)를 계산하지 않았다. "
                '성장 기업의 미래 가치는 재무제표만으로 추정하기 어렵다.' if iv.get('hold') else
                f"내재가치를 계산하지 못했다: {iv.get('error', '유효한 범위 없음')}. 연간 보고서(10-K)가 3년 이상 쌓이고 자본이 플러스여야 계산한다.")
         return (f'<div class="dp-summary" id="dpBuffettBox">\n{head}  <div class="dp-logic-chart-note">{esc(why)} 투자 권고가 아니다.</div>\n</div>', '')
     lo, hi = iv['low'], iv['high']
+    m['iv'] = {'status': 'ok', 'low': round(lo, 2), 'high': round(hi, 2), 'coverage': iv['method_coverage']}
     bands = iv_hist(m, f, mon)
     cur_q = (m.get('bs_end') or '')[:7]
     if bands and bands[-1][0] == cur_q:
@@ -448,8 +450,13 @@ def iv_box(t, m, f, q):
     cf = '단일 방식' if len(iv['methods']) == 1 else R.conf(iv['spread'])
     typ = iv['model_type']
     note = R.TYPE_NOTE.get(typ, '')
+    for k, why in (iv.get('skipped_methods') or {}).items():
+        note += f' {k}은(는) 뺐다({why}).'
+    data_missing = [k for k in iv.get('missing_methods') or [] if k not in (iv.get('skipped_methods') or {})]
+    if data_missing:
+        note += f" 데이터 부족으로 {', '.join(data_missing)}은(는) 계산에서 빠졌다."
     if iv.get('missing_methods'):
-        note += f" 데이터 부족으로 {', '.join(iv['missing_methods'])}은(는) 계산에서 빠졌고 나머지 방식의 가중치를 비례 배분했다."
+        note += " 빠진 방식의 가중치는 나머지 방식에 비례 배분했다."
         if iv['method_coverage'] < 0.7:
             note += ' 평가방법 커버리지가 70% 미만이라 통합 매력도의 내재가치 점수에는 쓰지 않는다.'
     if cf == '낮음':
@@ -1015,6 +1022,7 @@ def main():
         m, f, q = built[t]
         peers = [built[p][0] for p in GROUPS.get(GROUP_OF.get(t, ''), [t]) if p in built]
         out = page(t, m, f, q, peers)
+        saved[t]['iv'] = m.get('iv')   # 미국 목록(top100.write_index)의 내재가치 열
         open(os.path.join(HERE, f'{t}.html'), 'w', encoding='utf-8', newline='\r\n').write(out)
         print('wrote', t)
     json.dump(saved, open(mp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1, default=str)

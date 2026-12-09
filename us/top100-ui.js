@@ -110,6 +110,21 @@
       node('span', 'rr-date', stock.quote_date || '기준일 미확인'));
     const cap = node('div', 'rr-cap', money(stock.market_cap_usd, true));
     cap.title = `시가총액 USD: ${money(stock.market_cap_usd)}`;
+    const iv = node('div', 'rr-iv');
+    const value = stock.intrinsic;
+    if (value && value.status === 'ok' && finite(value.low) && finite(value.high) && finite(stock.price_usd)) {
+      const px = stock.price_usd;
+      const [label, cls, note] = px < value.low ? ['저평가', 'iv-under', `하단 -${Math.round((1 - px / value.low) * 100)}%`] :
+        px <= value.high ? ['범위 안', 'iv-fair', `하단에서 ${Math.round((px - value.low) / (value.high - value.low) * 100)}%`] :
+        ['고평가', 'iv-over', `상단 +${Math.round((px / value.high - 1) * 100)}%`];
+      iv.append(node('strong', cls, label), node('span', 'rr-iv-note', note));
+      iv.title = `내재가치 ${money(value.low)} ~ ${money(value.high)} (상세페이지 내재가치 평가)`;
+    } else if (value && (value.status === 'hold' || value.status === 'error')) {
+      iv.append(node('span', 'rr-iv-note', value.status === 'hold' ? '평가 보류' : '계산 불가'));
+      iv.title = value.status === 'hold' ? '적자·고성장 단계라 이익 기반 내재가치를 계산하지 않음' : '재무 이력 부족·자본잠식 등으로 계산 불가';
+    } else {
+      iv.append(node('span', 'rr-iv-note', '—'));
+    }
     const favorite = favorites.has(stock.ticker);
     const star = node('button', 'star-btn', favorite ? '★' : '☆');
     star.type = 'button';
@@ -122,7 +137,7 @@
       renderList();
       [...document.querySelectorAll('.rank-row')].find((item) => item.dataset.ticker === stock.ticker)?.querySelector('.star-btn')?.focus();
     });
-    row.append(node('span', 'rr-rank', finite(stock.rank) ? stock.rank : '—'), nameGroup, price, cap, star);
+    row.append(node('span', 'rr-rank', finite(stock.rank) ? stock.rank : '—'), nameGroup, price, cap, iv, star);
     return row;
   }
   function renderList() {

@@ -23,6 +23,7 @@ import engine as E  # noqa: E402
 
 R_US = 0.10
 PER_CAP_US = 40.0
+RIM_ROE_MAX = 1.0   # ROE 상단이 100%를 넘으면 RIM 제외
 UNIVERSE_MIN_US = 20
 MIN_PEERS = 5
 HELP = ('통합 매력도는 기업체력 45%, 상대가치 15%, 내재가치 40%를 반영한 상대 비교 점수입니다(KOSPI 종목과 같은 틀). '
@@ -126,7 +127,11 @@ def intrinsic(m, f, q, mon):
         r_lo, r_hi = roe_avg, max(roe_avg, E.pctl(roe, 0.75), ttm_roe or -1)
     else:
         r_lo, r_hi = min(roe_avg, roe_rec3), max(roe_avg, roe_rec3, E.pctl(roe, 0.75))
-    if 'RIM' in w and bps > 0:
+    skip = {}
+    if 'RIM' in w and r_hi > RIM_ROE_MAX:
+        # 자사주 매입 누적으로 자본이 아주 작아진 회사(홈디포 ROE 2,600% 등)는 RIM이 수백 배로 폭주 → 제외
+        skip['RIM'] = f'ROE {r_lo * 100:,.0f}~{r_hi * 100:,.0f}% — 자사주 매입 누적으로 자본이 작아 장부가치 기반 평가가 맞지 않음'
+    elif 'RIM' in w and bps > 0:
         meth['RIM'] = (max(0, E.rim(bps, r_lo, payout, r=R_US)), max(0, E.rim(bps, r_hi, payout, r=R_US)),
                        f'BPS ${bps:,.2f}, ROE {r_lo * 100:.1f}~{r_hi * 100:.1f}%')
     if '정상화 PER' in w and mon:
@@ -158,7 +163,7 @@ def intrinsic(m, f, q, mon):
     hi = sum(meth[k][1] * w[k] for k in keys) / tw
     mids = [(meth[k][0] + meth[k][1]) / 2 for k in keys]
     spread = max(mids) / min(mids) if min(mids) > 0 else 99
-    return dict(base, low=lo, high=hi, spread=spread, method_coverage=cov, methods=keys,
+    return dict(base, low=lo, high=hi, spread=spread, method_coverage=cov, methods=keys, skipped_methods=skip,
                 missing_methods=[k for k in w if k not in meth], method_weights={k: w[k] for k in keys},
                 method_detail=[{'name': k, 'low': meth[k][0], 'high': meth[k][1], 'note': meth[k][2]} for k in keys])
 

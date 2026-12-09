@@ -226,11 +226,40 @@ def legacy_extras(here):
                       'name_en': data.get('name') or ticker, 'sector': data.get('group') or '미분류',
                       'market_cap_usd': cap if cap and cap > 0 else None,
                       'price_usd': number(data.get('px')), 'change_pct': number(data.get('chg')),
-                      'quote_date': data.get('date'), 'detail_page': page, 'aliases': []})
+                      'quote_date': data.get('date'), 'detail_page': page, 'aliases': [],
+                      'intrinsic': intrinsic_summary(data.get('iv'))})
     items.sort(key=lambda x: (x['market_cap_usd'] is None, -(x['market_cap_usd'] or 0), x['ticker']))
     for rank, item in enumerate(items, 1):
         item['rank'] = rank
     return items
+
+
+def intrinsic_summary(iv):
+    """상세페이지 내재가치 박스 결과(build_us.iv_box) → 목록 열용 {status, low, high}. 없으면 None."""
+    if not isinstance(iv, dict) or iv.get('status') not in ('ok', 'hold', 'error'):
+        return None
+    if iv['status'] != 'ok':
+        return {'status': iv['status']}
+    low, high = number(iv.get('low')), number(iv.get('high'))
+    if not low or not high or low <= 0 or high < low:
+        return None
+    return {'status': 'ok', 'low': low, 'high': high}
+
+
+def intrinsic_lookup(here):
+    """티커 → 내재가치 요약. Top 100 상세(top100_details.json)를 우선, 없으면 기존 AI·데이터센터(metrics.json)."""
+    import json
+    out = {}
+    for name, key in (('metrics.json', None), ('top100_details.json', 'metrics')):
+        path = here / 'data' / name
+        if not path.exists():
+            continue
+        data = json.loads(path.read_text(encoding='utf-8'))
+        for ticker, row in (data.get(key, {}) if key else data).items():
+            summary = intrinsic_summary((row or {}).get('iv'))
+            if summary:
+                out[ticker] = summary
+    return out
 
 
 def write_index(here):
@@ -245,9 +274,11 @@ def write_index(here):
     here = Path(here)
     snapshot = json.loads((here / 'data' / 'top100.json').read_text(encoding='utf-8'))
     validate_snapshot(snapshot)
+    ivs = intrinsic_lookup(here)
     for stock in snapshot['stocks']:
         page = f"{stock['ticker']}.html"
         stock['detail_page'] = page if (here / page).is_file() else None
+        stock['intrinsic'] = ivs.get(stock['ticker']) if stock['detail_page'] else None
     snapshot['extras'] = legacy_extras(here)
     html = render(snapshot, here)
     target = here / 'index.html'
