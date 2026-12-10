@@ -28,6 +28,18 @@
   }
   const stocks = data.stocks.filter((stock) => stock && typeof stock.ticker === 'string');
   const extras = Array.isArray(data.extras) ? data.extras.filter((stock) => stock && typeof stock.ticker === 'string') : [];
+  // 내재가치 점수: 통합 매력도의 내재가치 항목과 같은 식. V = √(하단×상단), 주가/V 0.5배=100점, 1배=50점, 2배=25점, 4배=0점
+  const ivScore = (stock) => {
+    const v = stock.intrinsic;
+    if (!v || v.status !== 'ok' || !finite(v.low) || !finite(v.high) || v.low <= 0 || !finite(stock.price_usd) || stock.price_usd <= 0) return null;
+    const x = Math.log(Math.sqrt(v.low * v.high) / stock.price_usd);
+    return Math.max(0, Math.min(100, 50 + 50 * x / (x >= 0 ? Math.log(2) : Math.log(4))));
+  };
+  [stocks, extras].forEach((items) => {
+    items.forEach((stock) => { stock.iv_score = ivScore(stock); });
+    items.filter((stock) => stock.iv_score !== null).sort((a, b) => b.iv_score - a.iv_score || rank(a) - rank(b))
+      .forEach((stock, i) => { stock.iv_rank = i + 1; });
+  });
   let page = 1;
   let view = 'rank';
   let universe = 'stocks';
@@ -117,7 +129,7 @@
       const [label, cls, note] = px < value.low ? ['저평가', 'iv-under', `하단 -${Math.round((1 - px / value.low) * 100)}%`] :
         px <= value.high ? ['범위 안', 'iv-fair', `하단에서 ${Math.round((px - value.low) / (value.high - value.low) * 100)}%`] :
         ['고평가', 'iv-over', `상단 +${Math.round((px / value.high - 1) * 100)}%`];
-      iv.append(node('strong', cls, label), node('span', 'rr-iv-note', note));
+      iv.append(node('strong', cls, `${label} ${stock.iv_score.toFixed(0)}점`), node('span', 'rr-iv-note', note));
       iv.title = `내재가치 ${money(value.low)} ~ ${money(value.high)} (상세페이지 내재가치 평가)`;
     } else if (value && (value.status === 'hold' || value.status === 'error')) {
       iv.append(node('span', 'rr-iv-note', value.status === 'hold' ? '평가 보류' : '계산 불가'));
@@ -137,7 +149,8 @@
       renderList();
       [...document.querySelectorAll('.rank-row')].find((item) => item.dataset.ticker === stock.ticker)?.querySelector('.star-btn')?.focus();
     });
-    row.append(node('span', 'rr-rank', finite(stock.rank) ? stock.rank : '—'), nameGroup, price, cap, iv, star);
+    const shownRank = view === 'iv' ? (finite(stock.iv_rank) ? stock.iv_rank : '—') : (finite(stock.rank) ? stock.rank : '—');
+    row.append(node('span', 'rr-rank', shownRank), nameGroup, price, cap, iv, star);
     return row;
   }
   function renderList() {
@@ -150,6 +163,7 @@
       .filter((stock) => !$('favOnlyCheckbox').checked || favorites.has(stock.ticker))
       .sort((a, b) => {
         if (view === 'sector') return sector(a).localeCompare(sector(b), 'ko') || rank(a) - rank(b);
+        if (view === 'iv') return (a.iv_rank || Infinity) - (b.iv_rank || Infinity) || rank(a) - rank(b);
         if (view === 'change') {
           const known = Number(finite(b.change_pct)) - Number(finite(a.change_pct));
           return known || (finite(a.change_pct) ? changeSign * (a.change_pct - b.change_pct) : 0) || rank(a) - rank(b);
