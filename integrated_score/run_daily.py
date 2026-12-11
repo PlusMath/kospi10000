@@ -4,7 +4,8 @@
 기술적 점수 파일은 읽지 않는다. update_daily_charts.ps1이 내재가치 배치 뒤에 호출한다.
 
 사용:
-  python -m integrated_score.run_daily [--dry-run] [--out PATH] [--snapshot-dir DIR] [--repo DIR]
+  python -m integrated_score.run_daily [--dry-run] [--out PATH] [--snapshot-dir DIR] [--repo DIR] [--no-history]
+  (기본 출력이면 data/integrated_score_history/{기준일}.json 일별 기록도 저장)
 """
 from __future__ import annotations
 
@@ -256,8 +257,49 @@ def write_atomic(path: str, obj: dict):
     os.replace(tmp, path)
 
 
+# ── 일별 기록(2026-12-11) ─────────────────────────────────────────────────────
+# 전체 결과(약 580KB)는 로컬 스냅샷(.snapshots, gitignore)에만 남아 다른 PC·사이트에서 쓸 수 없었음 → 나중에
+# "매력도가 높았던 종목이 실제로 올랐나"를 검증할 수 있게 종목별 핵심 값만 추린 기록(하루 약 30KB)을
+# data/integrated_score_history/{기준일}.json으로 저장하고 dates.json에 목록을 둔다. 같은 기준일 재실행은 덮어씀.
+HISTORY_DIR = os.path.join('data', 'integrated_score_history')
+
+
+def _r(v, nd=1):
+    return None if v is None else round(v, nd)
+
+
+def compact_history(out: dict) -> dict:
+    stocks = {}
+    for code, s in out['stocks'].items():
+        i = s['i']
+        stocks[code] = {
+            'name': s['name'], 'status': s['status'], 'score': s['score'], 'grade': s['grade'], 'rank': s['rank'],
+            'q': _r(s['q']['normalized']), 'r': _r(s['r']['normalized']), 'i': _r(i['normalized']),
+            'price': i.get('price'), 'iv_low': _r(i.get('low'), 0), 'iv_high': _r(i.get('high'), 0),
+            'reason': (s['reason_codes'] or [None])[0],
+        }
+    return {'as_of_date': out['as_of_date'], 'model_version': out['model_version'], 'generated_at': out['generated_at'],
+            'weights': out['weights'], 'universe_count': out['normalization']['universe_count'], 'stocks': stocks}
+
+
+def write_history(hist_dir: str, out: dict):
+    """한 종목 한 줄(JSON) — 날짜별 파일을 grep·diff로 보기 쉽게."""
+    h = compact_history(out)
+    head = json.dumps({k: v for k, v in h.items() if k != 'stocks'}, ensure_ascii=False, separators=(',', ':'))[:-1]
+    rows = [f'{json.dumps(c)}:{json.dumps(v, ensure_ascii=False, separators=(",", ":"))}' for c, v in sorted(h['stocks'].items())]
+    txt = head + ',"stocks":{\n' + ',\n'.join(rows) + '\n}}\n'
+    json.loads(txt)
+    os.makedirs(hist_dir, exist_ok=True)
+    p = os.path.join(hist_dir, f"{h['as_of_date']}.json")
+    with open(p + '.tmp', 'w', encoding='utf-8', newline='\n') as f:
+        f.write(txt)
+    os.replace(p + '.tmp', p)
+    dates = sorted(f[:-5] for f in os.listdir(hist_dir) if re.fullmatch(r'\d{4}-\d{2}-\d{2}\.json', f))
+    write_atomic(os.path.join(hist_dir, 'dates.json'), {'dates': dates})
+
+
 def run(repo: str = REPO, out_path: str | None = None, dry_run: bool = False, snapshot_dir: str | None = None,
-        now: str | None = None) -> dict:
+        now: str | None = None, history_dir: str | None = None) -> dict:
     snap = read_snapshot(repo)
     stocks, as_of, meta = build_inputs(snap)
     result = scoring.compute(stocks, as_of)
@@ -267,6 +309,8 @@ def run(repo: str = REPO, out_path: str | None = None, dry_run: bool = False, sn
         write_atomic(out_path or os.path.join(repo, 'data', 'integrated_score.json'), out)
         if snapshot_dir:
             write_atomic(os.path.join(snapshot_dir, f"{as_of}_{C.MODEL_VERSION}.json"), out)
+        if history_dir:
+            write_history(history_dir, out)
     return out
 
 
@@ -277,9 +321,11 @@ def main(argv=None):
     ap.add_argument('--out', help='출력 경로(기본 data/integrated_score.json)')
     ap.add_argument('--snapshot-dir', help='날짜별 결과 스냅샷 저장 폴더(로컬 보관용)')
     ap.add_argument('--repo', default=REPO)
+    ap.add_argument('--no-history', action='store_true', help=f'일별 기록({HISTORY_DIR}) 저장 안 함')
     a = ap.parse_args(argv)
+    hist = None if a.no_history or a.out else os.path.join(a.repo, HISTORY_DIR)
     try:
-        out = run(a.repo, a.out, a.dry_run, a.snapshot_dir)
+        out = run(a.repo, a.out, a.dry_run, a.snapshot_dir, history_dir=hist)
     except InputChanged as e:
         print(f'QRI FAIL: {e} — 게시하지 않음', file=sys.stderr)
         return 2

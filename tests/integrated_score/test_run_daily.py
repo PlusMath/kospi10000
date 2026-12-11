@@ -82,6 +82,21 @@ def test_dry_run_writes_nothing(tmp_path):
     assert all(isinstance(k, str) for k in out['stocks'])
 
 
+def test_history_written_only_when_requested(tmp_path):
+    repo = make_repo(tmp_path)
+    hist = os.path.join(repo, 'hist')
+    RD.run(repo, dry_run=True, history_dir=hist)
+    assert not os.path.exists(hist)
+    out = RD.run(repo, history_dir=hist, now='2026-11-17 16:30:00')
+    h = json.load(open(os.path.join(hist, '2026-11-17.json'), encoding='utf-8'))
+    assert json.load(open(os.path.join(hist, 'dates.json'), encoding='utf-8')) == {'dates': ['2026-11-17']}
+    assert h['as_of_date'] == '2026-11-17' and set(h['stocks']) == set(out['stocks'])
+    for code, s in out['stocks'].items():
+        c = h['stocks'][code]
+        assert (c['score'], c['grade'], c['rank'], c['status']) == (s['score'], s['grade'], s['rank'], s['status'])
+        assert c['price'] == s['i']['price'] and c['reason'] == (s['reason_codes'] or [None])[0]
+
+
 def test_output_is_strict_json_and_holds_have_null_score(tmp_path):
     repo = make_repo(tmp_path)
     fund = json.load(open(os.path.join(repo, 'data', 'fundamental_score.json'), encoding='utf-8'))
