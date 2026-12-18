@@ -1550,7 +1550,7 @@
           <h2 class="daily-movers-title" id="dailyMoversTitle">전일 대비 5% 이상 변동 종목</h2>
         </div>
         <div style="display:flex;align-items:center;gap:10px;">
-          <div class="daily-movers-date">2026년 12월 17일 종가 기준</div>
+          <div class="daily-movers-date">2026년 12월 18일 종가 기준</div>
           <button type="button" class="movers-close-btn" id="moversCloseBtn" aria-label="닫기">✕</button>
         </div>
       </div>
@@ -1558,11 +1558,11 @@
       <div class="mover-summary" aria-label="변동 종목 요약">
         <div class="mover-summary-card">
           <span class="mover-summary-label">대상 종목</span>
-          <strong class="mover-summary-value">11개</strong>
+          <strong class="mover-summary-value">5개</strong>
         </div>
         <div class="mover-summary-card">
           <span class="mover-summary-label">해당 업종</span>
-          <strong class="mover-summary-value">7개</strong>
+          <strong class="mover-summary-value">4개</strong>
         </div>
         <div class="mover-summary-card">
           <span class="mover-summary-label">5% 이상 하락</span>
@@ -1584,222 +1584,216 @@
 
   <script>
     const dailyMovers = [
-      { name: "삼성화재", code: "000810", industry: "보험", close: "562,000원", change: 8.49, page: "stocks/042_000810.html" },
-      { name: "LG전자", code: "066570", industry: "전자·가전", close: "161,500원", change: 7.81, page: "stocks/032_066570.html" },
-      { name: "두산", code: "000150", industry: "지주·복합기업", close: "628,000원", change: 7.72, page: "stocks/035_000150.html" },
-      { name: "산일전기", code: "062040", industry: "전력·기계·인프라", close: "141,300원", change: 7.37, page: "stocks/081_062040.html" },
-      { name: "삼성에스디에스", code: "018260", industry: "IT서비스·SW", close: "291,500원", change: 6.97, page: "stocks/061_018260.html" },
-      { name: "LG씨엔에스", code: "064400", industry: "IT서비스·SW", close: "98,500원", change: 6.72, page: "stocks/089_064400.html" },
-      { name: "삼성생명", code: "032830", industry: "보험", close: "262,000원", change: 6.72, page: "stocks/014_032830.html" },
-      { name: "미래에셋증권", code: "006800", industry: "금융·은행·증권", close: "24,700원", change: 6.01, page: "stocks/022_006800.html" },
-      { name: "DB손해보험", code: "005830", industry: "보험", close: "166,200원", change: 5.52, page: "stocks/071_005830.html" },
-      { name: "삼성E&A", code: "028050", industry: "건설·인프라", close: "68,400원", change: 5.23, page: "stocks/074_028050.html" },
-      { name: "카카오페이", code: "377300", industry: "금융·은행·증권", close: "33,100원", change: -7.67, page: "stocks/093_377300.html" }
+      { name: "두산", code: "000150", industry: "지주·복합기업", close: "671,000원", change: 6.85, page: "stocks/035_000150.html" },
+      { name: "HD현대중공업", code: "329180", industry: "조선·해양", close: "275,000원", change: 6.18, page: "stocks/007_329180.html" },
+      { name: "현대모비스", code: "012330", industry: "자동차·부품", close: "412,000원", change: 5.64, page: "stocks/015_012330.html" },
+      { name: "현대건설", code: "000720", industry: "건설·인프라", close: "80,900원", change: 5.48, page: "stocks/051_000720.html" },
+      { name: "SK", code: "034730", industry: "지주·복합기업", close: "531,000원", change: -5.18, page: "stocks/023_034730.html" }
     ];
 
     const stockLive = {
-      "005930": { price: 179000, change: 2.87 },
-      "000660": { price: 1224000, change: 4.08 },
-      "402340": { price: 722000, change: 2.7 },
-      "005935": { price: 152500, change: 3.67 },
-      "005380": { price: 265000, change: -0.38 },
-      "373220": { price: 358500, change: -0.28 },
-      "329180": { price: 259000, change: -1.89 },
-      "034020": { price: 48800, change: 1.04 },
-      "009150": { price: 976000, change: 3.17 },
-      "000270": { price: 95200, change: -0.94 },
-      "028260": { price: 293000, change: 4.09 },
-      "012450": { price: 634000, change: -3.21 },
-      "207940": { price: 1405000, change: 0.36 },
-      "032830": { price: 262000, change: 6.72 },
-      "012330": { price: 390000, change: 2.09 },
-      "105560": { price: 137300, change: 1.18 },
-      "006400": { price: 474500, change: -2.27 },
-      "267260": { price: 551000, change: 4.16 },
-      "055550": { price: 82000, change: 1.23 },
-      "010120": { price: 151300, change: 2.79 },
-      "068270": { price: 213500, change: 0.47 },
-      "006800": { price: 24700, change: 6.01 },
-      "034730": { price: 560000, change: 2 },
-      "298040": { price: 2189000, change: 2.91 },
-      "042700": { price: 179600, change: 4.85 },
-      "005490": { price: 270000, change: -1.1 },
-      "042660": { price: 51600, change: -0.39 },
-      "086790": { price: 106900, change: 0.56 },
-      "009540": { price: 241500, change: -3.01 },
-      "035420": { price: 149200, change: 1.02 },
-      "010130": { price: 974000, change: 0.83 },
-      "066570": { price: 161500, change: 7.81 },
-      "051910": { price: 265500, change: -0.75 },
-      "010140": { price: 15360, change: 0.66 },
-      "000150": { price: 628000, change: 7.72 },
-      "015760": { price: 27500, change: 0.55 },
-      "267250": { price: 147700, change: -1.14 },
-      "064350": { price: 68600, change: 0.73 },
-      "316140": { price: 28850, change: -0.17 },
-      "017670": { price: 71900, change: 0 },
-      "003670": { price: 184100, change: -0.81 },
-      "000810": { price: 562000, change: 8.49 },
-      "096770": { price: 91600, change: 0.77 },
-      "086280": { price: 216500, change: 1.41 },
-      "272210": { price: 65600, change: -3.81 },
-      "033780": { price: 160800, change: -0.74 },
-      "079550": { price: 393000, change: -1.75 },
-      "307950": { price: 412000, change: 0.12 },
-      "035720": { price: 28950, change: -1.86 },
-      "011200": { price: 22900, change: 1.33 },
-      "000720": { price: 76700, change: 1.72 },
-      "138040": { price: 124100, change: 4.2 },
-      "011070": { price: 323000, change: 2.87 },
-      "003550": { price: 102100, change: 3.03 },
-      "024110": { price: 17630, change: 1.15 },
-      "006260": { price: 223500, change: 1.59 },
-      "047810": { price: 97000, change: -1.02 },
-      "278470": { price: 298500, change: 0.51 },
-      "030200": { price: 45700, change: -1.3 },
-      "071050": { price: 136800, change: 1.03 },
-      "018260": { price: 291500, change: 6.97 },
-      "259960": { price: 198500, change: -1.24 },
-      "010950": { price: 91400, change: 1.44 },
-      "047050": { price: 49700, change: 3.22 },
-      "0126Z0": { price: 354000, change: -1.39 },
-      "001440": { price: 20450, change: 0.25 },
-      "005940": { price: 23650, change: 0.42 },
-      "047040": { price: 11240, change: 1.08 },
-      "016360": { price: 76700, change: 2.27 },
-      "039490": { price: 232500, change: 3.79 },
-      "005830": { price: 166200, change: 5.52 },
-      "323410": { price: 21200, change: 0 },
-      "443060": { price: 204500, change: 1.74 },
-      "028050": { price: 68400, change: 5.23 },
-      "352820": { price: 172100, change: -3.31 },
-      "000880": { price: 90800, change: 1 },
-      "005387": { price: 141700, change: -2.48 },
-      "007660": { price: 78300, change: 2.22 },
-      "003230": { price: 1165000, change: -2.1 },
-      "003490": { price: 29650, change: -3.1 },
-      "062040": { price: 141300, change: 7.37 },
-      "267270": { price: 87600, change: 1.86 },
-      "000500": { price: 240000, change: 1.91 },
-      "000990": { price: 80500, change: 2.16 },
-      "029780": { price: 41650, change: 1.71 },
-      "326030": { price: 85400, change: 0 },
-      "180640": { price: 170200, change: -0.29 },
-      "009830": { price: 22400, change: -1.1 },
-      "138930": { price: 12900, change: 1.02 },
-      "161390": { price: 63000, change: -1.25 },
-      "064400": { price: 98500, change: 6.72 },
-      "034220": { price: 6990, change: 2.34 },
-      "175330": { price: 22700, change: 1.57 },
-      "353200": { price: 85600, change: 2.03 },
-      "090430": { price: 138100, change: -0.58 },
-      "377300": { price: 33100, change: -7.67 },
-      "066970": { price: 73100, change: -1.35 },
-      "271560": { price: 116600, change: 1.04 },
-      "000100": { price: 74900, change: 0.13 },
-      "241560": { price: 46600, change: -1.27 },
-      "021240": { price: 97000, change: -0.82 },
-      "078930": { price: 72600, change: -0.82 },
-      "036570": { price: 176800, change: -0.45 },
-      "103590": { price: 64600, change: 2.38 },
-      "032640": { price: 14800, change: 0.75 },
-      "004370": { price: 344500, change: 0 },
-      "192650": { price: 6430, change: 3.71 },
-      "073240": { price: 5010, change: -1.76 },
-      "066575": { price: 58100, change: 6.41 },
-      "023530": { price: 71200, change: 0.28 },
-      "004170": { price: 252000, change: 4.78 },
-      "011790": { price: 68800, change: 0 },
-      "128940": { price: 462500, change: 2.78 },
-      "088980": { price: 9590, change: 1.05 },
-      "051900": { price: 243500, change: -1.02 },
-      "088350": { price: 3870, change: 5.02 },
-      "018880": { price: 3565, change: 1.57 },
-      "052690": { price: 79600, change: 1.53 },
-      "454910": { price: 56400, change: 2.92 },
-      "005385": { price: 137200, change: -0.44 },
-      "004020": { price: 29450, change: 0 },
-      "010060": { price: 192000, change: 1.11 },
-      "012750": { price: 101500, change: -0.29 },
-      "002380": { price: 450500, change: 2.15 },
-      "001450": { price: 44500, change: 15.14 },
-      "001040": { price: 121600, change: -0.9 },
-      "028670": { price: 5100, change: 3.03 },
-      "192820": { price: 352500, change: 1.15 },
-      "036460": { price: 36250, change: 1.26 },
-      "111770": { price: 63800, change: -1.24 },
-      "008930": { price: 62600, change: 7.56 },
-      "082740": { price: 29400, change: 0.51 },
-      "161890": { price: 138700, change: 0.36 },
-      "035250": { price: 13320, change: 1.52 },
-      "022100": { price: 24550, change: 1.45 },
-      "031210": { price: 35200, change: 2.03 },
-      "251270": { price: 30500, change: -0.16 },
-      "302440": { price: 37350, change: 0.54 },
-      "011780": { price: 101600, change: -2.03 },
-      "097950": { price: 181900, change: 0 },
-      "383220": { price: 57800, change: -4.78 },
-      "017800": { price: 68600, change: 0.44 },
-      "026960": { price: 25500, change: 0.99 },
-      "139130": { price: 14890, change: 1.5 },
-      "457190": { price: 89100, change: -0.11 },
-      "020150": { price: 49250, change: -0.81 },
-      "003690": { price: 12110, change: 2.19 },
-      "014680": { price: 193200, change: 0.99 },
-      "018670": { price: 203000, change: 2.84 },
-      "000240": { price: 21850, change: 0.69 },
-      "006360": { price: 29350, change: 0.86 },
-      "007340": { price: 45000, change: -0.11 },
-      "282330": { price: 139100, change: -0.43 },
-      "011170": { price: 53300, change: -4.14 },
-      "085620": { price: 22900, change: 8.53 },
-      "336260": { price: 28900, change: 3.58 },
-      "375500": { price: 47200, change: 1.72 },
-      "450080": { price: 31250, change: -1.42 },
-      "005440": { price: 11800, change: 1.81 },
-      "009970": { price: 158400, change: -0.31 },
-      "005850": { price: 51200, change: -2.29 },
-      "030000": { price: 19280, change: 1.47 },
-      "004990": { price: 25200, change: -4 },
-      "009420": { price: 61800, change: 0.32 },
-      "483650": { price: 141000, change: -0.35 },
-      "112610": { price: 42200, change: 1.81 },
-      "279570": { price: 4760, change: -0.94 },
-      "281820": { price: 114000, change: 4.68 },
-      "004800": { price: 149600, change: 0.94 },
-      "001720": { price: 131700, change: 1 },
-      "139480": { price: 68800, change: 0.29 },
-      "489790": { price: 47600, change: 6.97 },
-      "081660": { price: 29300, change: -3.14 },
-      "002790": { price: 28750, change: -0.17 },
-      "204320": { price: 41150, change: 2.24 },
-      "229640": { price: 41250, change: 0.86 },
-      "051600": { price: 36350, change: 1.25 },
-      "462870": { price: 28250, change: -1.05 },
-      "089860": { price: 58500, change: 0.52 },
-      "103140": { price: 51900, change: -0.38 },
-      "007070": { price: 21000, change: 0.48 },
-      "001120": { price: 32650, change: 0 },
-      "069960": { price: 79000, change: -1.86 },
-      "181710": { price: 67800, change: 9.71 },
-      "006040": { price: 36050, change: 2.27 },
-      "395400": { price: 5200, change: 5.37 },
-      "000120": { price: 67400, change: 0.21 },
-      "439260": { price: 39400, change: 0.77 },
-      "007810": { price: 77300, change: 2.79 },
-      "023590": { price: 36900, change: 3.65 },
-      "006280": { price: 122000, change: 0.66 },
-      "008770": { price: 35100, change: 0.29 },
+      "005930": { price: 178100, change: -0.5 },
+      "000660": { price: 1225000, change: 0.08 },
+      "402340": { price: 712000, change: -1.39 },
+      "005935": { price: 152500, change: 0 },
+      "005380": { price: 272500, change: 2.83 },
+      "373220": { price: 352500, change: -1.67 },
+      "329180": { price: 275000, change: 6.18 },
+      "034020": { price: 50400, change: 3.28 },
+      "009150": { price: 977000, change: 0.1 },
+      "000270": { price: 96300, change: 1.16 },
+      "028260": { price: 295500, change: 0.85 },
+      "012450": { price: 627000, change: -1.1 },
+      "207940": { price: 1377000, change: -1.99 },
+      "032830": { price: 264500, change: 0.95 },
+      "012330": { price: 412000, change: 5.64 },
+      "105560": { price: 137500, change: 0.15 },
+      "006400": { price: 470000, change: -0.95 },
+      "267260": { price: 549000, change: -0.36 },
+      "055550": { price: 82600, change: 0.73 },
+      "010120": { price: 154900, change: 2.38 },
+      "068270": { price: 211500, change: -0.94 },
+      "006800": { price: 23950, change: -3.04 },
+      "034730": { price: 531000, change: -5.18 },
+      "298040": { price: 2189000, change: 0 },
+      "042700": { price: 177800, change: -1 },
+      "005490": { price: 274000, change: 1.48 },
+      "042660": { price: 53000, change: 2.71 },
+      "086790": { price: 109600, change: 2.53 },
+      "009540": { price: 252500, change: 4.55 },
+      "035420": { price: 150900, change: 1.14 },
+      "010130": { price: 977000, change: 0.31 },
+      "066570": { price: 161700, change: 0.12 },
+      "051910": { price: 267000, change: 0.56 },
+      "010140": { price: 15920, change: 3.65 },
+      "000150": { price: 671000, change: 6.85 },
+      "015760": { price: 26150, change: -4.91 },
+      "267250": { price: 145100, change: -1.76 },
+      "064350": { price: 67600, change: -1.46 },
+      "316140": { price: 28950, change: 0.35 },
+      "017670": { price: 72500, change: 0.83 },
+      "003670": { price: 183300, change: -0.43 },
+      "000810": { price: 570000, change: 1.42 },
+      "096770": { price: 92000, change: 0.44 },
+      "086280": { price: 222500, change: 2.77 },
+      "272210": { price: 67000, change: 2.13 },
+      "033780": { price: 161400, change: 0.37 },
+      "079550": { price: 390000, change: -0.76 },
+      "307950": { price: 416500, change: 1.09 },
+      "035720": { price: 29250, change: 1.04 },
+      "011200": { price: 22750, change: -0.66 },
+      "000720": { price: 80900, change: 5.48 },
+      "138040": { price: 126500, change: 1.93 },
+      "011070": { price: 322500, change: -0.15 },
+      "003550": { price: 102100, change: 0 },
+      "024110": { price: 17770, change: 0.79 },
+      "006260": { price: 222000, change: -0.67 },
+      "047810": { price: 96400, change: -0.62 },
+      "278470": { price: 284000, change: -4.86 },
+      "030200": { price: 45850, change: 0.33 },
+      "071050": { price: 138500, change: 1.24 },
+      "018260": { price: 284500, change: -2.4 },
+      "259960": { price: 195300, change: -1.61 },
+      "010950": { price: 93200, change: 1.97 },
+      "047050": { price: 49950, change: 0.5 },
+      "0126Z0": { price: 354500, change: 0.14 },
+      "001440": { price: 20600, change: 0.73 },
+      "005940": { price: 23600, change: -0.21 },
+      "047040": { price: 11340, change: 0.89 },
+      "016360": { price: 77200, change: 0.65 },
+      "039490": { price: 236500, change: 1.72 },
+      "005830": { price: 166900, change: 0.42 },
+      "323410": { price: 21400, change: 0.94 },
+      "443060": { price: 195000, change: -4.65 },
+      "028050": { price: 71800, change: 4.97 },
+      "352820": { price: 169800, change: -1.34 },
+      "000880": { price: 90800, change: 0 },
+      "005387": { price: 145100, change: 2.4 },
+      "007660": { price: 77700, change: -0.77 },
+      "003230": { price: 1138000, change: -2.32 },
+      "003490": { price: 29500, change: -0.51 },
+      "062040": { price: 141400, change: 0.07 },
+      "267270": { price: 86000, change: -1.83 },
+      "000500": { price: 237000, change: -1.25 },
+      "000990": { price: 78600, change: -2.36 },
+      "029780": { price: 42650, change: 2.4 },
+      "326030": { price: 85700, change: 0.35 },
+      "180640": { price: 173000, change: 1.65 },
+      "009830": { price: 22450, change: 0.22 },
+      "138930": { price: 13050, change: 1.16 },
+      "161390": { price: 64000, change: 1.59 },
+      "064400": { price: 97200, change: -1.32 },
+      "034220": { price: 7060, change: 1 },
+      "175330": { price: 22900, change: 0.88 },
+      "353200": { price: 84900, change: -0.82 },
+      "090430": { price: 137000, change: -0.8 },
+      "377300": { price: 33450, change: 1.06 },
+      "066970": { price: 72800, change: -0.41 },
+      "271560": { price: 115900, change: -0.6 },
+      "000100": { price: 74800, change: -0.13 },
+      "241560": { price: 46000, change: -1.29 },
+      "021240": { price: 97000, change: 0 },
+      "078930": { price: 70200, change: -3.31 },
+      "036570": { price: 178000, change: 0.68 },
+      "103590": { price: 62600, change: -3.1 },
+      "032640": { price: 15010, change: 1.42 },
+      "004370": { price: 337000, change: -2.18 },
+      "192650": { price: 6380, change: -0.78 },
+      "073240": { price: 5040, change: 0.6 },
+      "066575": { price: 57400, change: -1.2 },
+      "023530": { price: 70600, change: -0.84 },
+      "004170": { price: 253000, change: 0.4 },
+      "011790": { price: 68100, change: -1.02 },
+      "128940": { price: 461000, change: -0.32 },
+      "088980": { price: 9500, change: -0.94 },
+      "051900": { price: 238500, change: -2.05 },
+      "088350": { price: 3845, change: -0.65 },
+      "018880": { price: 3640, change: 2.1 },
+      "052690": { price: 80400, change: 1.01 },
+      "454910": { price: 56100, change: -0.53 },
+      "005385": { price: 138600, change: 1.02 },
+      "004020": { price: 29700, change: 0.85 },
+      "010060": { price: 184100, change: -4.11 },
+      "012750": { price: 99700, change: -1.77 },
+      "002380": { price: 445500, change: -1.11 },
+      "001450": { price: 43700, change: -1.8 },
+      "001040": { price: 119200, change: -1.97 },
+      "028670": { price: 5060, change: -0.78 },
+      "192820": { price: 348000, change: -1.28 },
+      "036460": { price: 35050, change: -3.31 },
+      "111770": { price: 64900, change: 1.72 },
+      "008930": { price: 62500, change: -0.16 },
+      "082740": { price: 29900, change: 1.7 },
+      "161890": { price: 136000, change: -1.95 },
+      "035250": { price: 13260, change: -0.45 },
+      "022100": { price: 24550, change: 0 },
+      "031210": { price: 35850, change: 1.85 },
+      "251270": { price: 30600, change: 0.33 },
+      "302440": { price: 36950, change: -1.07 },
+      "011780": { price: 102200, change: 0.59 },
+      "097950": { price: 181000, change: -0.49 },
+      "383220": { price: 57200, change: -1.04 },
+      "017800": { price: 68900, change: 0.44 },
+      "026960": { price: 25400, change: -0.39 },
+      "139130": { price: 14950, change: 0.4 },
+      "457190": { price: 86600, change: -2.81 },
+      "020150": { price: 47850, change: -2.84 },
+      "003690": { price: 11970, change: -1.16 },
+      "014680": { price: 191000, change: -1.14 },
+      "018670": { price: 201000, change: -0.99 },
+      "000240": { price: 22000, change: 0.69 },
+      "006360": { price: 29700, change: 1.19 },
+      "007340": { price: 45450, change: 1 },
+      "282330": { price: 135400, change: -2.66 },
+      "011170": { price: 52600, change: -1.31 },
+      "085620": { price: 21050, change: -8.08 },
+      "336260": { price: 29550, change: 2.25 },
+      "375500": { price: 48000, change: 1.69 },
+      "450080": { price: 31300, change: 0.16 },
+      "005440": { price: 11500, change: -2.54 },
+      "009970": { price: 162900, change: 2.84 },
+      "005850": { price: 50100, change: -2.15 },
+      "030000": { price: 19380, change: 0.52 },
+      "004990": { price: 24850, change: -1.39 },
+      "009420": { price: 61900, change: 0.16 },
+      "483650": { price: 141100, change: 0.07 },
+      "112610": { price: 41800, change: -0.95 },
+      "279570": { price: 4705, change: -1.16 },
+      "281820": { price: 112100, change: -1.67 },
+      "004800": { price: 145900, change: -2.47 },
+      "001720": { price: 127100, change: -3.49 },
+      "139480": { price: 68600, change: -0.29 },
+      "489790": { price: 46250, change: -2.84 },
+      "081660": { price: 29350, change: 0.17 },
+      "002790": { price: 28050, change: -2.43 },
+      "204320": { price: 40800, change: -0.85 },
+      "229640": { price: 40700, change: -1.33 },
+      "051600": { price: 36700, change: 0.96 },
+      "462870": { price: 27850, change: -1.42 },
+      "089860": { price: 58400, change: -0.17 },
+      "103140": { price: 52400, change: 0.96 },
+      "007070": { price: 20700, change: -1.43 },
+      "001120": { price: 32500, change: -0.46 },
+      "069960": { price: 76500, change: -3.16 },
+      "181710": { price: 65400, change: -3.54 },
+      "006040": { price: 35200, change: -2.36 },
+      "395400": { price: 5200, change: 0 },
+      "000120": { price: 66300, change: -1.63 },
+      "439260": { price: 40400, change: 2.54 },
+      "007810": { price: 75900, change: -1.81 },
+      "023590": { price: 38900, change: 5.42 },
+      "006280": { price: 121500, change: -0.41 },
+      "008770": { price: 34950, change: -0.43 },
       "020560": { price: 8550, change: 0 },
-      "120110": { price: 35650, change: 0.42 },
-      "361610": { price: 10740, change: 0.56 },
-      "475150": { price: 32550, change: 0.46 },
-      "294870": { price: 25800, change: 3.82 },
-      "071970": { price: 39700, change: -0.75 },
-      "001800": { price: 24400, change: -0.61 },
-      "005070": { price: 35950, change: -0.55 },
-      "000155": { price: 223000, change: 4.21 },
-      "322000": { price: 85700, change: -4.46 }
+      "120110": { price: 35500, change: -0.42 },
+      "361610": { price: 10870, change: 1.21 },
+      "475150": { price: 32900, change: 1.08 },
+      "294870": { price: 25350, change: -1.74 },
+      "071970": { price: 40100, change: 1.01 },
+      "001800": { price: 23950, change: -1.84 },
+      "005070": { price: 35600, change: -0.97 },
+      "000155": { price: 242000, change: 8.52 },
+      "322000": { price: 82900, change: -3.27 }
     };
 
     // Claude API로 생성한 하루 시황 요약 카드 — update_daily_charts.ps1이 매일 실제 종가·등락률
@@ -1810,7 +1804,7 @@
 
     // 코스피·해외 주요 지수 및 환율 — update_daily_charts.ps1이 매일 Yahoo Finance에서
     // 실제 값을 가져와 재생성. 실패 시(그날은) 이 블록을 건드리지 않고 마지막 성공분 유지.
-    const marketIndices = {"KOSPI":{"name":"코스피","value":5153.66,"change":2.26},"SP500":{"name":"S\u0026P500","value":6974.08,"change":1.17},"DOW":{"name":"다우존스","value":47916.42,"change":0.43},"RUSSELL2000":{"name":"러셀2000","value":2606.77,"change":0.82},"NIKKEI":{"name":"닛케이225","value":59765.96,"change":2.99},"USDKRW":{"name":"달러환율","value":1346.68,"change":0.43},"JPYKRW":{"name":"엔환율(100엔)","value":828.1,"change":-0.08}};
+    const marketIndices = {"KOSPI":{"name":"코스피","value":5150.48,"change":-0.06},"SP500":{"name":"S\u0026P500","value":7196.6,"change":3.19},"DOW":{"name":"다우존스","value":48973.79,"change":2.21},"RUSSELL2000":{"name":"러셀2000","value":2667.86,"change":2.34},"NIKKEI":{"name":"닛케이225","value":60482.35,"change":1.2},"USDKRW":{"name":"달러환율","value":1342.88,"change":-0.76},"JPYKRW":{"name":"엔환율(100엔)","value":831.3,"change":-0.37}};
 
     const stocks = [
       {
@@ -1822,7 +1816,7 @@
             "image": "images/001_samsung-electronics.png",
             "page": "stocks/001_005930.html",
             "sharesOut": 5846278608,
-            "vscore": 76
+            "vscore": 75
       },
       {
             "rank": 2,
@@ -1855,7 +1849,7 @@
             "image": "images/004_samsung-electronics-preferred.png",
             "page": "stocks/004_005935.html",
             "sharesOut": 802371203,
-            "vscore": 78
+            "vscore": 77
       },
       {
             "rank": 5,
@@ -1888,7 +1882,7 @@
             "image": "images/007_hd-hyundai-heavy-industries.png",
             "page": "stocks/007_329180.html",
             "sharesOut": 104961225,
-            "vscore": 53
+            "vscore": 50
       },
       {
             "rank": 8,
@@ -1943,7 +1937,7 @@
             "image": "images/012_hanwha-aerospace.png",
             "page": "stocks/012_012450.html",
             "sharesOut": 51563401,
-            "vscore": 49
+            "vscore": 46
       },
       {
             "rank": 13,
@@ -1976,7 +1970,7 @@
             "image": "images/015_hyundai-mobis.png",
             "page": "stocks/015_012330.html",
             "sharesOut": 90732583,
-            "vscore": 49
+            "vscore": 48
       },
       {
             "rank": 16,
@@ -1998,7 +1992,7 @@
             "image": "images/017_samsung-sdi.png",
             "page": "stocks/017_006400.html",
             "sharesOut": 80585530,
-            "vscore": 23
+            "vscore": 22
       },
       {
             "rank": 18,
@@ -2075,7 +2069,7 @@
             "image": "images/024_hyosung-heavy-industries.png",
             "page": "stocks/024_298040.html",
             "sharesOut": 9324548,
-            "vscore": 42
+            "vscore": 43
       },
       {
             "rank": 25,
@@ -2097,7 +2091,7 @@
             "image": "images/026_posco-holdings.png",
             "page": "stocks/026_005490.html",
             "sharesOut": 79241527,
-            "vscore": 68
+            "vscore": 67
       },
       {
             "rank": 27,
@@ -2108,7 +2102,7 @@
             "image": "images/027_hanwha-ocean.png",
             "page": "stocks/027_042660.html",
             "sharesOut": 306413394,
-            "vscore": 44
+            "vscore": 41
       },
       {
             "rank": 28,
@@ -2119,7 +2113,7 @@
             "image": "images/028_hana-financial.png",
             "page": "stocks/028_086790.html",
             "sharesOut": 274367748,
-            "vscore": 52
+            "vscore": 51
       },
       {
             "rank": 29,
@@ -2130,7 +2124,7 @@
             "image": "images/029_hd-korea-shipbuilding.png",
             "page": "stocks/029_009540.html",
             "sharesOut": 70773116,
-            "vscore": 75
+            "vscore": 72
       },
       {
             "rank": 30,
@@ -2141,7 +2135,7 @@
             "image": "images/030_naver.png",
             "page": "stocks/030_035420.html",
             "sharesOut": 156944242,
-            "vscore": 50
+            "vscore": 49
       },
       {
             "rank": 31,
@@ -2152,7 +2146,7 @@
             "image": "images/031_korea-zinc.png",
             "page": "stocks/031_010130.html",
             "sharesOut": 20872969,
-            "vscore": 42
+            "vscore": 41
       },
       {
             "rank": 32,
@@ -2163,7 +2157,7 @@
             "image": "images/032_lg-electronics.png",
             "page": "stocks/032_066570.html",
             "sharesOut": 162884638,
-            "vscore": 48
+            "vscore": 47
       },
       {
             "rank": 33,
@@ -2174,7 +2168,7 @@
             "image": "images/033_lg-chem.png",
             "page": "stocks/033_051910.html",
             "sharesOut": 70592343,
-            "vscore": 21
+            "vscore": 19
       },
       {
             "rank": 34,
@@ -2185,7 +2179,7 @@
             "image": "images/034_samsung-heavy-industries.png",
             "page": "stocks/034_010140.html",
             "sharesOut": 880000000,
-            "vscore": 39
+            "vscore": 36
       },
       {
             "rank": 35,
@@ -2196,7 +2190,7 @@
             "image": "images/035_doosan.png",
             "page": "stocks/035_000150.html",
             "sharesOut": 16193835,
-            "vscore": 33
+            "vscore": 32
       },
       {
             "rank": 36,
@@ -2207,7 +2201,7 @@
             "image": "images/036_korea-electric-power.png",
             "page": "stocks/036_015760.html",
             "sharesOut": 641964077,
-            "vscore": 44
+            "vscore": 45
       },
       {
             "rank": 37,
@@ -2218,7 +2212,7 @@
             "image": "images/037_hd-hyundai.png",
             "page": "stocks/037_267250.html",
             "sharesOut": 78993085,
-            "vscore": 70
+            "vscore": 71
       },
       {
             "rank": 38,
@@ -2229,7 +2223,7 @@
             "image": "images/038_hyundai-rotem.png",
             "page": "stocks/038_064350.html",
             "sharesOut": 109142293,
-            "vscore": 67
+            "vscore": 65
       },
       {
             "rank": 39,
@@ -2251,7 +2245,7 @@
             "image": "images/040_sk-telecom.png",
             "page": "stocks/040_017670.html",
             "sharesOut": 214790053,
-            "vscore": 53
+            "vscore": 52
       },
       {
             "rank": 41,
@@ -2262,7 +2256,7 @@
             "image": "images/041_posco-future-m.png",
             "page": "stocks/041_003670.html",
             "sharesOut": 88946220,
-            "vscore": 28
+            "vscore": 27
       },
       {
             "rank": 42,
@@ -2284,7 +2278,7 @@
             "image": "images/043_sk-innovation.png",
             "page": "stocks/043_096770.html",
             "sharesOut": 169052788,
-            "vscore": 55
+            "vscore": 54
       },
       {
             "rank": 44,
@@ -2295,7 +2289,7 @@
             "image": "images/044_hyundai-glovis.png",
             "page": "stocks/044_086280.html",
             "sharesOut": 75000000,
-            "vscore": 49
+            "vscore": 48
       },
       {
             "rank": 45,
@@ -2306,7 +2300,7 @@
             "image": "images/045_hanwha-systems.png",
             "page": "stocks/045_272210.html",
             "sharesOut": 188919389,
-            "vscore": 24
+            "vscore": 22
       },
       {
             "rank": 46,
@@ -2328,7 +2322,7 @@
             "image": "images/047_lig-nex1.png",
             "page": "stocks/047_079550.html",
             "sharesOut": 22000000,
-            "vscore": 35
+            "vscore": 33
       },
       {
             "rank": 48,
@@ -2372,7 +2366,7 @@
             "image": "images/051_hyundai-engineering-construction.png",
             "page": "stocks/051_000720.html",
             "sharesOut": 111355765,
-            "vscore": 33
+            "vscore": 36
       },
       {
             "rank": 52,
@@ -2438,7 +2432,7 @@
             "image": "images/057_korea-aerospace-industries.png",
             "page": "stocks/057_047810.html",
             "sharesOut": 97475107,
-            "vscore": 26
+            "vscore": 23
       },
       {
             "rank": 58,
@@ -2504,7 +2498,7 @@
             "image": "images/063_s-oil.png",
             "page": "stocks/063_010950.html",
             "sharesOut": 112582792,
-            "vscore": 64
+            "vscore": 62
       },
       {
             "rank": 64,
@@ -2559,7 +2553,7 @@
             "image": "images/068_daewoo-enc.png",
             "page": "stocks/068_047040.html",
             "sharesOut": 410907638,
-            "vscore": 24
+            "vscore": 28
       },
       {
             "rank": 69,
@@ -2581,7 +2575,7 @@
             "image": "images/070_kiwoom-securities.png",
             "page": "stocks/070_039490.html",
             "sharesOut": 26228316,
-            "vscore": 59
+            "vscore": 58
       },
       {
             "rank": 71,
@@ -2614,7 +2608,7 @@
             "image": "images/073_hd-hyundai-marine-solution.png",
             "page": "stocks/073_443060.html",
             "sharesOut": 44833460,
-            "vscore": 37
+            "vscore": 38
       },
       {
             "rank": 74,
@@ -2625,7 +2619,7 @@
             "image": "images/074_samsung-ea.png",
             "page": "stocks/074_028050.html",
             "sharesOut": 196000000,
-            "vscore": 44
+            "vscore": 48
       },
       {
             "rank": 75,
@@ -2636,7 +2630,7 @@
             "image": "images/075_hybe.png",
             "page": "stocks/075_352820.html",
             "sharesOut": 43106836,
-            "vscore": 16
+            "vscore": 15
       },
       {
             "rank": 76,
@@ -2768,7 +2762,7 @@
             "image": "images/087_hanwha-solutions.png",
             "page": "stocks/087_009830.html",
             "sharesOut": 171892536,
-            "vscore": 35
+            "vscore": 34
       },
       {
             "rank": 88,
@@ -2867,7 +2861,7 @@
             "image": "images/096_doosan-bobcat.png",
             "page": "stocks/096_241560.html",
             "sharesOut": 95856065,
-            "vscore": 74
+            "vscore": 75
       },
       {
             "rank": 97,
@@ -2900,7 +2894,7 @@
             "image": "images/099_iljin-electric.png",
             "page": "stocks/099_103590.html",
             "sharesOut": 47685390,
-            "vscore": 59
+            "vscore": 60
       },
       {
             "rank": 100,
@@ -2911,7 +2905,7 @@
             "image": "images/100_lg-uplus.png",
             "page": "stocks/100_032640.html",
             "sharesOut": 424427732,
-            "vscore": 59
+            "vscore": 58
       },
       {
             "rank": 101,
@@ -2933,7 +2927,7 @@
             "image": "images/084_samsung-card.png",
             "page": "stocks/084_029780.html",
             "sharesOut": 115858891,
-            "vscore": 56
+            "vscore": 55
       },
       {
             "rank": 87,
@@ -2966,7 +2960,7 @@
             "image": "images/094_orion.png",
             "page": "stocks/094_271560.html",
             "sharesOut": 39528788,
-            "vscore": 53
+            "vscore": 52
       },
       {
             "rank": 99,
@@ -2977,7 +2971,7 @@
             "image": "images/099_nc.png",
             "page": "stocks/099_036570.html",
             "sharesOut": 21544022,
-            "vscore": 54
+            "vscore": 53
       },
       {
             "rank": 107,
@@ -2999,7 +2993,7 @@
             "image": "images/108_kumho-tire.png",
             "page": "stocks/108_073240.html",
             "sharesOut": 287260287,
-            "vscore": 51
+            "vscore": 52
       },
       {
             "rank": 109,
@@ -3131,7 +3125,7 @@
             "image": "images/120_hyundai-motor-preferred.png",
             "page": "stocks/120_005385.html",
             "sharesOut": 22840000,
-            "vscore": 64
+            "vscore": 65
       },
       {
             "rank": 121,
@@ -3153,7 +3147,7 @@
             "image": "images/122_oci.png",
             "page": "stocks/122_010060.html",
             "sharesOut": 18670232,
-            "vscore": 34
+            "vscore": 33
       },
       {
             "rank": 123,
@@ -3164,7 +3158,7 @@
             "image": "images/123_s1.png",
             "page": "stocks/123_012750.html",
             "sharesOut": 37999178,
-            "vscore": 51
+            "vscore": 52
       },
       {
             "rank": 124,
@@ -3175,7 +3169,7 @@
             "image": "images/124_kcc.png",
             "page": "stocks/124_002380.html",
             "sharesOut": 8592896,
-            "vscore": 74
+            "vscore": 73
       },
       {
             "rank": 125,
@@ -3230,7 +3224,7 @@
             "image": "images/129_kogas.png",
             "page": "stocks/129_036460.html",
             "sharesOut": 92313000,
-            "vscore": 69
+            "vscore": 70
       },
       {
             "rank": 130,
@@ -3241,7 +3235,7 @@
             "image": "images/130_youngone.png",
             "page": "stocks/130_111770.html",
             "sharesOut": 44311468,
-            "vscore": 66
+            "vscore": 65
       },
       {
             "rank": 131,
@@ -3263,7 +3257,7 @@
             "image": "images/132_hanwha-engine.png",
             "page": "stocks/132_082740.html",
             "sharesOut": 83447142,
-            "vscore": 34
+            "vscore": 32
       },
       {
             "rank": 133,
@@ -3318,7 +3312,7 @@
             "image": "images/137_netmarble.png",
             "page": "stocks/137_251270.html",
             "sharesOut": 81934571,
-            "vscore": 78
+            "vscore": 77
       },
       {
             "rank": 138,
@@ -3340,7 +3334,7 @@
             "image": "images/139_kumhopc.png",
             "page": "stocks/139_011780.html",
             "sharesOut": 25157325,
-            "vscore": 67
+            "vscore": 66
       },
       {
             "rank": 140,
@@ -3395,7 +3389,7 @@
             "image": "images/144_imfg.png",
             "page": "stocks/144_139130.html",
             "sharesOut": 158363408,
-            "vscore": 57
+            "vscore": 58
       },
       {
             "rank": 145,
@@ -3406,7 +3400,7 @@
             "image": "images/145_isuspc.png",
             "page": "stocks/145_457190.html",
             "sharesOut": 30218872,
-            "vscore": 11
+            "vscore": 10
       },
       {
             "rank": 146,
@@ -3417,7 +3411,7 @@
             "image": "images/146_lotte-em.png",
             "page": "stocks/146_020150.html",
             "sharesOut": 52365463,
-            "vscore": 27
+            "vscore": 25
       },
       {
             "rank": 147,
@@ -3450,7 +3444,7 @@
             "image": "images/149_skgas.png",
             "page": "stocks/149_018670.html",
             "sharesOut": 9257244,
-            "vscore": 57
+            "vscore": 56
       },
       {
             "rank": 155,
@@ -3461,7 +3455,7 @@
             "image": "images/155_mirae-life.png",
             "page": "stocks/155_085620.html",
             "sharesOut": 130562059,
-            "vscore": 8
+            "vscore": 9
       },
       {
             "rank": 156,
@@ -3483,7 +3477,7 @@
             "image": "images/157_dlenc.png",
             "page": "stocks/157_375500.html",
             "sharesOut": 38693623,
-            "vscore": 66
+            "vscore": 70
       },
       {
             "rank": 158,
@@ -3505,7 +3499,7 @@
             "image": "images/159_hdgf.png",
             "page": "stocks/159_005440.html",
             "sharesOut": 183397199,
-            "vscore": 53
+            "vscore": 54
       },
       {
             "rank": 150,
@@ -3527,7 +3521,7 @@
             "image": "images/151_gsenc.png",
             "page": "stocks/151_006360.html",
             "sharesOut": 85581490,
-            "vscore": 44
+            "vscore": 48
       },
       {
             "rank": 152,
@@ -3571,7 +3565,7 @@
             "image": "images/160_yoh.png",
             "page": "stocks/160_009970.html",
             "sharesOut": 12953817,
-            "vscore": 40
+            "vscore": 39
       },
       {
             "rank": 161,
@@ -3582,7 +3576,7 @@
             "image": "images/161_sl.png",
             "page": "stocks/161_005850.html",
             "sharesOut": 46448520,
-            "vscore": 61
+            "vscore": 62
       },
       {
             "rank": 162,
@@ -3593,7 +3587,7 @@
             "image": "images/162_cheil.png",
             "page": "stocks/162_030000.html",
             "sharesOut": 115041225,
-            "vscore": 53
+            "vscore": 52
       },
       {
             "rank": 163,
@@ -3604,7 +3598,7 @@
             "image": "images/163_lotteh.png",
             "page": "stocks/163_004990.html",
             "sharesOut": 99663776,
-            "vscore": 34
+            "vscore": 35
       },
       {
             "rank": 164,
@@ -3659,7 +3653,7 @@
             "image": "images/168_kctech.png",
             "page": "stocks/168_281820.html",
             "sharesOut": 19798661,
-            "vscore": 26
+            "vscore": 25
       },
       {
             "rank": 169,
@@ -3670,7 +3664,7 @@
             "image": "images/169_hyosung.png",
             "page": "stocks/169_004800.html",
             "sharesOut": 16740407,
-            "vscore": 38
+            "vscore": 39
       },
       {
             "rank": 170,
@@ -3747,7 +3741,7 @@
             "image": "images/176_lseco.png",
             "page": "stocks/176_229640.html",
             "sharesOut": 30624879,
-            "vscore": 49
+            "vscore": 50
       },
       {
             "rank": 177,
@@ -3791,7 +3785,7 @@
             "image": "images/180_poongsan.png",
             "page": "stocks/180_103140.html",
             "sharesOut": 28024278,
-            "vscore": 83
+            "vscore": 82
       },
       {
             "rank": 181,
@@ -3835,7 +3829,7 @@
             "image": "images/184_nhn.png",
             "page": "stocks/184_181710.html",
             "sharesOut": 32753139,
-            "vscore": 53
+            "vscore": 54
       },
       {
             "rank": 185,
@@ -3846,7 +3840,7 @@
             "image": "images/185_dongwon.png",
             "page": "stocks/185_006040.html",
             "sharesOut": 44140819,
-            "vscore": 60
+            "vscore": 61
       },
       {
             "rank": 186,
@@ -3868,7 +3862,7 @@
             "image": "images/187_cjlog.png",
             "page": "stocks/187_000120.html",
             "sharesOut": 22812344,
-            "vscore": 48
+            "vscore": 49
       },
       {
             "rank": 188,
@@ -3879,7 +3873,7 @@
             "image": "images/188_daehan.png",
             "page": "stocks/188_439260.html",
             "sharesOut": 38088730,
-            "vscore": 59
+            "vscore": 57
       },
       {
             "rank": 189,
@@ -3901,7 +3895,7 @@
             "image": "images/190_daou.png",
             "page": "stocks/190_023590.html",
             "sharesOut": 43287312,
-            "vscore": 42
+            "vscore": 41
       },
       {
             "rank": 191,
@@ -3945,7 +3939,7 @@
             "image": "images/194_kolonind.png",
             "page": "stocks/194_120110.html",
             "sharesOut": 29946032,
-            "vscore": 76
+            "vscore": 75
       },
       {
             "rank": 195,
@@ -3956,7 +3950,7 @@
             "image": "images/195_skiet.png",
             "page": "stocks/195_361610.html",
             "sharesOut": 81787100,
-            "vscore": 17
+            "vscore": 16
       },
       {
             "rank": 196,
@@ -3978,7 +3972,7 @@
             "image": "images/197_hdcdev.png",
             "page": "stocks/197_294870.html",
             "sharesOut": 65907330,
-            "vscore": 73
+            "vscore": 78
       },
       {
             "rank": 198,
@@ -3989,7 +3983,7 @@
             "image": "images/198_hdmengine.png",
             "page": "stocks/198_071970.html",
             "sharesOut": 33921495,
-            "vscore": 48
+            "vscore": 46
       },
       {
             "rank": 199,
@@ -4022,7 +4016,7 @@
             "image": "images/201_doosan-pref.png",
             "page": "stocks/201_000155.html",
             "sharesOut": 3432220,
-            "vscore": 52
+            "vscore": 50
       },
       {
             "rank": 202,
@@ -4033,7 +4027,7 @@
             "image": "images/202_hdenergy.png",
             "page": "stocks/202_322000.html",
             "sharesOut": 11200000,
-            "vscore": 72
+            "vscore": 73
       }
 ];
 
