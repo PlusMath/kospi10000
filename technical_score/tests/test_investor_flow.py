@@ -8,6 +8,7 @@ import pytest
 from technical_score.investor_flow import (
     DailyInvestorFlow,
     evaluate_individual_dominant_buying,
+    parse_trend,
     score_supply_demand,
 )
 
@@ -33,6 +34,23 @@ class TestDailyInvestorFlow:
     def test_zero_sum_across_three_categories(self):
         f = DailyInvestorFlow(date="2024.01.10", institution_net=-50, foreign_net=30)
         assert f.institution_net + f.foreign_net + f.individual_net_approx == 0
+
+
+class TestParseTrend:
+    ROW = {"bizdate": "20261221", "foreignerPureBuyQuant": "-1,806,888", "organPureBuyQuant": "+3,037,842"}
+
+    def test_parses_signed_comma_numbers(self):
+        assert parse_trend([self.ROW]) == [
+            DailyInvestorFlow(date="2026.12.21", institution_net=3037842, foreign_net=-1806888)
+        ]
+
+    def test_skips_malformed_rows_instead_of_zero(self):
+        bad = [{**self.ROW, "organPureBuyQuant": ""}, {**self.ROW, "bizdate": None}, {}, "x"]
+        assert parse_trend([*bad, self.ROW]) == parse_trend([self.ROW])
+
+    def test_limits_days_and_rejects_non_list(self):
+        assert len(parse_trend([self.ROW] * 12, days=10)) == 10
+        assert parse_trend({"error": "x"}) == []
 
 
 class TestScoreSupplyDemand:

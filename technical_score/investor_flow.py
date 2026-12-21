@@ -1,4 +1,4 @@
-"""네이버 금융 종목별 매매동향(개인/외국인/기관) 스크래핑 + 수급 점수(0~10, 별도 트랙).
+"""네이버 증권 종목별 매매동향(외국인/기관) 수집 + 수급 점수(0~10, 별도 트랙).
 
 기술적 매력도 100점 체계와는 분리된 별도 신호다. 외국인·기관 순매매는
 "스마트머니" 신호로 취급해 점수화하고, 개인(근사치) 순매매는 점수에 직접
@@ -16,14 +16,14 @@ import logging
 import re
 import time
 from dataclasses import dataclass
-from typing import Any, Optional
+from typing import Any
 
 import pandas as pd
 import requests
 
 logger = logging.getLogger(__name__)
 
-NAVER_FRGN_URL = "https://finance.naver.com/item/frgn.naver?code={code}"
+NAVER_TREND_URL = "https://m.stock.naver.com/api/stock/{code}/trend?pageSize={days}"
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
 
 SUPPLY_DEMAND_LOOKBACK_DAYS = 5
@@ -41,9 +41,9 @@ MAX_SCORE = 10.0
 
 @dataclass(frozen=True)
 class DailyInvestorFlow:
-    """하루치 기관/외국인 순매매량(주). 개인은 원본에 없어 잔차로 근사."""
+    """하루치 기관/외국인 순매매량(주). 개인은 잔차 근사(점수 기준을 유지하려고 API의 실제값은 쓰지 않음)."""
 
-    date: str  # "YYYY.MM.DD" (네이버 표기 그대로)
+    date: str  # "YYYY.MM.DD"
     institution_net: int
     foreign_net: int
 
@@ -52,70 +52,63 @@ class DailyInvestorFlow:
         return -(self.institution_net + self.foreign_net)
 
 
-_ROW_PATTERN = re.compile(
-    r'<span class="tah p10 gray03">([\d.]+)</span>.*?'  # 날짜
-    r'<span class="tah p11">([\d,]+)</span>.*?'  # 종가
-    r'<span class="tah p11 ?(?:red01|red02|nv01|nv02)?">\s*([+-]?[\d,]+)\s*</span>.*?'  # 전일비
-    r'<span class="tah p11 ?(?:red01|nv01)?">\s*([+-][\d.]+%)\s*</span>.*?'  # 등락률
-    r'<span class="tah p11">([\d,]+)</span>.*?'  # 거래량
-    r'<span class="tah p11 ?(?:nv01|red01)?">\s*([+-]?[\d,]+)\s*</span>.*?'  # 기관 순매매량
-    r'<span class="tah p11 ?(?:nv01|red01)?">\s*([+-]?[\d,]+)\s*</span>',  # 외국인 순매매량
-    re.S,
-)
+def _parse_quant(value: Any) -> int:
+    """"+3,037,842" 같은 API 수량 문자열을 정수로. 숫자가 아니면 ValueError."""
+    return int(str(value).replace(",", ""))
+
+
+def parse_trend(rows: Any, days: int = 10) -> list[DailyInvestorFlow]:
+    """trend API 응답(최신순 배열)을 변환한다. 형식이 맞지 않는 행은 건너뛴다."""
+    results: list[DailyInvestorFlow] = []
+    for row in rows if isinstance(rows, list) else []:
+        if len(results) >= days:
+            break
+        try:
+            d = str(row["bizdate"])
+            if not re.fullmatch(r"\d{8}", d):
+                continue
+            results.append(
+                DailyInvestorFlow(
+                    date=f"{d[:4]}.{d[4:6]}.{d[6:]}",
+                    institution_net=_parse_quant(row["organPureBuyQuant"]),
+                    foreign_net=_parse_quant(row["foreignerPureBuyQuant"]),
+                )
+            )
+        except (KeyError, TypeError, ValueError):
+            continue
+    return results
 
 
 def fetch_investor_flow(
     code: str, days: int = 10, timeout: int = 15, max_retries: int = 2, retry_delay_sec: float = 1.5
 ) -> list[DailyInvestorFlow]:
-    """네이버 금융에서 최근 ``days``거래일치 기관/외국인 순매매량을 가져온다.
+    """네이버 증권 모바일 API에서 최근 ``days``거래일치 기관/외국인 순매매량을 가져온다.
 
-    페이지는 <meta charset=utf-8>이라고 잘못 표기하지만 실제 HTTP 응답은
-    EUC-KR — ``requests``는 Content-Type 헤더 기준으로 정확히 디코딩하므로
-    별도 인코딩 변환이 불필요하다(확인됨).
+    2026-12-22: 기존 frgn.naver 페이지가 2026-09-11부터 stock.naver.com으로
+    리다이렉트돼 전 종목 수집이 실패하던 것을 JSON API로 교체.
 
-    실패(네트워크 오류, 페이지 구조 변경 등) 시 빈 리스트를 반환하고 로그만
-    남긴다 — 이 신호는 별도 트랙이라 실패해도 기술적 매력도 본점수에는
-    영향을 주지 않아야 하므로, 예외를 전파하지 않고 "계산 불가"로 처리한다.
+    실패(네트워크 오류, 응답 형식 변경 등) 시 빈 리스트를 반환하고 로그만
+    남긴다 — 예외를 전파하지 않고 "계산 불가"로 처리한다. "수집 실패" 문구는
+    update_daily_charts.ps1이 실패 종목 수를 셀 때 쓰므로 바꾸면 함께 고칠 것.
     """
-    url = NAVER_FRGN_URL.format(code=code)
-    html: Optional[str] = None
+    url = NAVER_TREND_URL.format(code=code, days=days)
     for attempt in range(1, max_retries + 1):
         try:
             resp = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=timeout)
             resp.raise_for_status()
-            html = resp.text
+            rows = resp.json()
             break
-        except Exception as exc:  # noqa: BLE001 - 외부 스크래핑은 광범위하게 잡아 재시도
+        except Exception as exc:  # noqa: BLE001 - 외부 호출은 광범위하게 잡아 재시도
             logger.warning("%s: 투자자별 매매동향 호출 실패(시도 %d/%d) - %s", code, attempt, max_retries, exc)
             if attempt < max_retries:
                 time.sleep(retry_delay_sec)
-
-    if html is None:
+    else:
+        logger.warning("%s: 투자자별 매매동향 수집 실패(호출 오류)", code)
         return []
 
-    start = html.find("<caption>외국인 기관 순매매 거래량</caption>")
-    if start < 0:
-        logger.warning("%s: 투자자별 매매동향 테이블을 찾을 수 없음(페이지 구조 변경 가능성)", code)
-        return []
-    end = html.find("<!--- 추정기관 끝--->", start)
-    if end < 0:
-        end = len(html)
-    table_html = html[start:end]
-
-    results: list[DailyInvestorFlow] = []
-    for m in _ROW_PATTERN.finditer(table_html):
-        if len(results) >= days:
-            break
-        date_s, _close, _chg, _pct, _vol, inst_s, frgn_s = m.groups()
-        try:
-            inst = int(inst_s.replace(",", "").replace("+", ""))
-            frgn = int(frgn_s.replace(",", "").replace("+", ""))
-        except ValueError:
-            continue
-        results.append(DailyInvestorFlow(date=date_s, institution_net=inst, foreign_net=frgn))
-
+    results = parse_trend(rows, days)
     if not results:
-        logger.warning("%s: 투자자별 매매동향 행을 하나도 파싱하지 못함(페이지 구조 변경 가능성)", code)
+        logger.warning("%s: 투자자별 매매동향 수집 실패(유효한 행 없음, API 형식 변경 가능성)", code)
     return results
 
 
@@ -149,7 +142,7 @@ def score_supply_demand(flows: list[DailyInvestorFlow], volume: pd.Series) -> di
             "value": None,
             "band": "N/A",
             "computable": False,
-            "reason": "투자자별 매매동향 데이터 없음(스크래핑 실패 또는 페이지 구조 변경)",
+            "reason": "투자자별 매매동향 데이터 없음(수집 실패 또는 API 형식 변경)",
         }
     if len(volume) < VOLUME_NORMALIZE_WINDOW_DAYS:
         return {

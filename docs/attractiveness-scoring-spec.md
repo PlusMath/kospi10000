@@ -358,16 +358,17 @@ evaluate_technical_score`에 넘기지만, 그 함수는 하위호환을 위해 
 
 ### 3-1. 표시 전용 — `update_daily_charts.ps1`
 
-- 네이버 금융(`finance.naver.com/item/frgn.naver?code=...`)에서 최근 10일치 스크래핑.
+- 네이버 증권 모바일 API(`m.stock.naver.com/api/stock/{code}/trend?pageSize=10`)에서 최근 10일치 수집.
+  (기존 `frgn.naver` 페이지는 2026-09-11부터 리다이렉트돼 수집 불가 → 2026-12-22 교체)
 - 각 종목 페이지 "1. 기술적 분석" 아코디언 하단에 `<!-- dp-investor-flow:start/end -->` 마커로
-  표(날짜/개인(근사)/외국인/기관) 삽입. `Get-DpInvestorFlow`, `Build-DpInvestorFlowInner`,
+  표(날짜/개인/외국인/기관) 삽입. `Get-DpInvestorFlow`, `Build-DpInvestorFlowInner`,
   `Set-DpInvestorFlowSection` 함수.
-- 개인 순매매는 원본에 없어 `-(기관+외국인)` 잔차로 근사.
+- 개인 순매매는 API가 주는 실제값을 표시(3-2의 점수 쪽은 기존 기준 유지를 위해 잔차 근사 그대로).
 - **점수화되지 않음** — 순수 정보 표시용.
 
 ### 3-2. 스코어링용 — `technical_score/investor_flow.py`
 
-- 동일한 네이버 URL을 **별도로** 스크래핑(`fetch_investor_flow`, 최근 10일).
+- 동일한 네이버 API를 **별도로** 호출(`fetch_investor_flow`, 최근 10일).
 - **수급 점수**(0~10, 별도 트랙): 최근 5거래일 (외국인+기관) 순매매 합 ÷ 최근 20일 평균거래량
   × 100 = 수급강도(%) → `_band_for_intensity`로 점수화:
   ```
