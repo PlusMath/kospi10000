@@ -132,6 +132,7 @@ def main():
                         lc = _e.listed_code(x.get('inv_prm', ''))
                         if lc:
                             investees.add(lc)
+        investees -= set(types.get('상장폐지', {}))   # 시세가 없어 매일 실패하던 회사 — NAV에서는 장부가로 계산됨
         px_codes = sorted(set(s['code'] for s in stocks) | set(codes) | investees | {'USDKRW'})
         miss = [c for c in px_codes if not fetch.refresh_px(c)]
         if miss:
